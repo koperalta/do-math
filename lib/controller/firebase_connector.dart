@@ -3,8 +3,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import '../model/category_model.dart';
 import '../model/game_session_model.dart';
-import '../model/question_model.dart';
-import '../model/user_model.dart';
+import '../model/question_model_old.dart';
+import '../model/user_model_old.dart';
 
 class FirebaseConnector {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
