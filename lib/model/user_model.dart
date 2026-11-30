@@ -1,39 +1,23 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 class UserModel {
-  final String uid;
+  final String userID;
   final String username;
-  final String fullName;
-  final String skillLevel;
-  final DateTime? createdAt;
+  final int totalScore;
+  final Map<String, int> categoryScores;
+  final int weeklyScore;
+  final Map<String, int> weeklyCategoricalScores;
+  final Map<String, int> topicElo;
+  final int currentStreak;
+  final DateTime? lastPlayedDate;
 
   const UserModel({
-    required this.uid,
-    required this.username,
-    required this.fullName,
-    required this.skillLevel,
-    this.createdAt,
+    required this.userID, 
+    required this.username, 
+    required this.totalScore, 
+    required this.categoryScores, 
+    required this.weeklyScore, 
+    required this.weeklyCategoricalScores, 
+    required this.topicElo, 
+    required this.currentStreak, 
+    this.lastPlayedDate,
   });
-
-  factory UserModel.fromFirestore(DocumentSnapshot doc) {
-    final data = doc.data() as Map<String, dynamic>? ?? {};
-    return UserModel(
-      uid: doc.id,
-      username: data['username'] as String? ?? '',
-      fullName: data['fullName'] as String? ?? '',
-      skillLevel: data['skillLevel'] as String? ?? '',
-      createdAt: (data['createdAt'] as Timestamp?)?.toDate(),
-    );
-  }
-
-  Map<String, dynamic> toMap() {
-    return {
-      'username': username,
-      'fullName': fullName,
-      'skillLevel': skillLevel,
-      'createdAt': createdAt != null
-          ? Timestamp.fromDate(createdAt!)
-          : FieldValue.serverTimestamp(),
-    };
-  }
 }

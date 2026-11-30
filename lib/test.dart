@@ -6,8 +6,8 @@ import 'controller/firebase_connector.dart';
 import 'firebase_options.dart';
 import 'model/category_model.dart';
 import 'model/game_session_model.dart';
-import 'model/question_model.dart';
-import 'model/user_model.dart';
+import 'model/question_model_old.dart';
+import 'model/user_model_old.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

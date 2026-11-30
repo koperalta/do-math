@@ -1,0 +1,150 @@
+import 'package:do_math/model/question_model.dart';
+import 'package:do_math/model/session_models.dart';
+import 'package:do_math/model/user_model.dart';
+
+class SessionController {
+
+  //session state
+  bool isLoading = true;
+  bool isSessionComplete = false;
+  String? errorMessage;
+
+  late UserModel _user;
+  String _topic = '';
+  List<QuestionModel> _questions = [];
+  int _currentQuestion = 0;
+
+  int _elo = 0;
+  int _runningElo =0;
+  int _runningScore = 0;
+  int _correctCount = 0;
+  double _totalTime = 0.0;
+
+  SessionResultModel? sessionResult;
+  
+  final Stopwatch _questionStopwatch = Stopwatch();
+
+  QuestionModel? get currentQuestion {
+    if (_questions.isNotEmpty && _currentQuestion < _questions.length) {
+      return _questions[_currentQuestion];
+    }
+    else {
+      return null;
+    }
+  }
+
+  int get currentQuestionNumber => _currentQuestion + 1;
+  int get totalQuestions => _questions.length;
+  int get runningElo => _runningElo;
+  int get runningScore => _runningScore;
+  double get runningAverageTime =>
+      _currentQuestion == 0 ? 0.0 : _totalTime / _currentQuestion;
+
+  Future<void> startSession(String sessionType, UserModel user) async {
+    isLoading = true;
+    isSessionComplete = false;
+    errorMessage = null;
+    sessionResult = null;
+
+    try {
+      _user = user;
+      _topic = sessionType;
+      _elo = user.topicElo[sessionType] ?? 0;
+      _runningElo = _elo;
+      _runningScore = 0;
+      _correctCount = 0;
+      _totalTime = 0.0;
+      _currentQuestion = 0;
+
+      //final QuestionDistribution distribution = eloController.getDistribution(_elo)
+      //
+      //_questions = fetch questions
+      //
+      //if questions == null, throw exception
+
+      _questionStopwatch.reset();
+      _questionStopwatch.start();
+    } 
+    catch (e) {
+      errorMessage = e.toString();
+    }
+    finally {
+      isLoading = false;
+    }
+  }
+
+  Future<bool> submitAnswer(int choiceIndex) async {
+    final question = currentQuestion;
+    if (question == null || isSessionComplete) {
+      return false;
+    }
+
+    //update time
+    _questionStopwatch.stop();
+    final double timeToAnswer = _questionStopwatch.elapsedMilliseconds / 1000.0;
+    _totalTime += timeToAnswer;
+
+    //evaluate and update choice
+    final bool isCorrect = choiceIndex == question.correctChoiceIndex;
+
+    if (isCorrect) {
+      _correctCount++;
+      _runningScore += _calculateQuestionPoints(question.difficulty, timeToAnswer);
+    }
+
+    //IMPORTANT
+    //update running elo using eloController
+
+    if (_currentQuestion + 1 < _questions.length) {
+      _currentQuestion++;
+      _questionStopwatch.reset();
+      _questionStopwatch.start();
+    } 
+    else {
+      await _finishSession();
+    }
+
+    return isCorrect;
+  }
+
+  Future<void> _finishSession() async {
+    final double avgTime =
+        _questions.isEmpty ? 0.0 : _totalTime / _questions.length;
+
+    sessionResult = SessionResultModel(
+      topic: _topic,
+      totalQuestions: _questions.length,
+      correctCount: _correctCount,
+      sessionScore: _runningScore,
+      startingElo: _elo,
+      endingElo: _runningElo,
+      averageTimeSeconds: double.parse(avgTime.toStringAsFixed(2)),
+    );
+
+    //IMPORTANT 
+    //update streak using streakController
+
+    //IMPORTANT
+    //update user stats using user service
+
+    isSessionComplete = true;
+  }
+
+  int _calculateQuestionPoints(QuestionDifficulty difficulty, double seconds) {
+    int points;
+    switch (difficulty) {
+      case QuestionDifficulty.easy:
+        points = 100;
+        break;
+      case QuestionDifficulty.medium:
+        points = 150;
+        break;
+      case QuestionDifficulty.hard:
+        points = 200;
+        break;
+    }
+
+    final int timeBonus = seconds < 10 ? ((10 - seconds) * 5).round() : 0;
+    return points + timeBonus;
+  }
+}
