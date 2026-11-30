@@ -1,8 +1,14 @@
+import 'package:do_math/controller/elo_controller.dart';
 import 'package:do_math/model/question_model.dart';
 import 'package:do_math/model/session_models.dart';
 import 'package:do_math/model/user_model.dart';
 
 class SessionController {
+  final EloController _eloController;
+
+  SessionController(
+    this._eloController,
+  );
 
   //session state
   bool isLoading = true;
@@ -56,8 +62,8 @@ class SessionController {
       _totalTime = 0.0;
       _currentQuestion = 0;
 
-      //final QuestionDistribution distribution = eloController.getDistribution(_elo)
-      //
+      final QuestionDistribution distribution = _eloController.getDistribution(_elo);
+
       //_questions = fetch questions
       //
       //if questions == null, throw exception
@@ -81,19 +87,22 @@ class SessionController {
 
     //update time
     _questionStopwatch.stop();
-    final double timeToAnswer = _questionStopwatch.elapsedMilliseconds / 1000.0;
-    _totalTime += timeToAnswer;
+    final double answerTime = _questionStopwatch.elapsedMilliseconds / 1000.0;
+    _totalTime += answerTime;
 
     //evaluate and update choice
     final bool isCorrect = choiceIndex == question.correctChoiceIndex;
 
     if (isCorrect) {
       _correctCount++;
-      _runningScore += _calculateQuestionPoints(question.difficulty, timeToAnswer);
+      _runningScore += _calculateQuestionPoints(question.difficulty, answerTime);
     }
 
-    //IMPORTANT
-    //update running elo using eloController
+    _runningElo = _eloController.updateElo(
+      currentElo: _runningElo, 
+      difficulty: question.difficulty, 
+      answerTime: answerTime, 
+      isCorrect: isCorrect);
 
     if (_currentQuestion + 1 < _questions.length) {
       _currentQuestion++;
