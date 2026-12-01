@@ -227,7 +227,7 @@ class WelcomeView extends StatelessWidget {
                         label: 'I Already Have an Account',
                         isPrimary: false,
                         onPressed: () {
-                          // TODO: navigate to login view
+                          Navigator.pushNamed(context, '/login');
                         },
                       ),
                     ],
