@@ -13,6 +13,7 @@ class UserModel {
   final Map<String, double> runningAccuracy;
   final Map<String, double> topicMastery;
   final DateTime? lastPlayedDate;
+  final String? lastDailyChallengeDate;
 
   const UserModel({
     required this.userID, 
@@ -27,6 +28,7 @@ class UserModel {
     required this.runningAccuracy,
     required this.topicMastery,
     this.lastPlayedDate,
+    this.lastDailyChallengeDate,
   });
 
   factory UserModel.fromFirestore(DocumentSnapshot doc) {
@@ -52,6 +54,7 @@ class UserModel {
       topicMastery: _parseDoubleMap(data['topicMastery']),
       currentStreak: data['currentStreak'] ?? 0,
       lastPlayedDate: (data['lastPlayedDate'] as Timestamp?)?.toDate(),
+      lastDailyChallengeDate: data['lastDailyChallengeDate'] as String?,
     );
   }
 
@@ -70,6 +73,7 @@ class UserModel {
       'lastPlayedDate': lastPlayedDate != null
           ? Timestamp.fromDate(lastPlayedDate!)
           : null,
+      'lastDailyChallengeDate': lastDailyChallengeDate,
     };
   }
 

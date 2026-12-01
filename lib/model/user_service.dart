@@ -38,6 +38,21 @@ class UserService {
     });
   }
 
+  Future<void> updateUserAfterDailyChallenge({
+    required String userID,
+    required int addedScore,
+    required int newStreak,
+    required String dailyChallengeDateKey,
+  }) async {
+    await _db.collection('users').doc(userID).update({
+      'overallScore': FieldValue.increment(addedScore),
+      'weeklyOverallScore': FieldValue.increment(addedScore),
+      'currentStreak': newStreak,
+      'lastPlayedDate': FieldValue.serverTimestamp(),
+      'lastDailyChallengeDate': dailyChallengeDateKey,
+    });
+  }
+
   Future<List<UserModel>> getLeaderboard({
     String? topic,
     required bool weekly,
