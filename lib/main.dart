@@ -4,6 +4,7 @@ import 'firebase_options.dart';
 import 'package:flutter/material.dart';
 import 'view/welcome_view.dart';
 import 'view/login_view.dart';
+import 'view/signup_view.dart';
 import 'view/assets/app_palette.dart';
 
 Future<void> main() async {
@@ -34,7 +35,8 @@ class MyApp extends StatelessWidget {
       routes: {
         '/welcome': (context) => const WelcomeView(),
         '/login': (context) => const LoginView(),
-        '/profile':(context) => const ProfileView(userID: 'Un4XZRjzKUXZlChkqsIkLSiP5mq1')
+        '/profile':(context) => const ProfileView(userID: 'Un4XZRjzKUXZlChkqsIkLSiP5mq1'),
+        '/signup': (context) => const SignUpView(),
       },
     );
   }
