@@ -1,4 +1,5 @@
 import "package:cloud_firestore/cloud_firestore.dart";
+import "package:do_math/model/user_model.dart";
 import "package:firebase_auth/firebase_auth.dart";
 
 //  Wrapper for Firebase"s raw string error codes. AuthController only has to catch these ones instead.
@@ -37,26 +38,31 @@ class AuthService {
       final trimmedUsername = username.trim();
       await user.updateDisplayName(trimmedUsername);
 
-      await _db.collection("users").doc(user.uid).set({
-        "userID": user.uid,
-        "username": trimmedUsername,
-        "totalScore": 0,
-        "categoryScores": {
-          "algebra": 0,
-          "geometry": 0,
+      final newUser = UserModel(
+        userID: user.uid,
+        username: trimmedUsername,
+        totalScore: 0,
+        categoryScores: const {
+          'algebra': 0,
+          'geometry': 0,
+          'probability': 0,
         },
-        "weeklyScore": 0,
-        "weeklyCategoricalScores": {
-          "algebra": 0,
-          "geometry": 0,
+        weeklyScore: 0,
+        weeklyCategoricalScores: const {
+          'algebra': 0,
+          'geometry': 0,
+          'probability': 0,
         },
-        "topicElo": {
-          "algebra": 0,
-          "geometry": 0,
+        topicElo: const {
+          'algebra': 0,
+          'geometry': 0,
+          'probability': 0,
         },
-        "currentStreak": 0,
-        "lastPlayedDate": null,
-      });
+        currentStreak: 0,
+        lastPlayedDate: null,
+      );
+
+      await _db.collection('users').doc(user.uid).set(newUser.toFirestore());
 
       return user;
     } on FirebaseAuthException catch (e) {
