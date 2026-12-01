@@ -1,16 +1,22 @@
 import 'package:do_math/controller/elo_controller.dart';
 import 'package:do_math/controller/streak_controller.dart';
 import 'package:do_math/model/question_model.dart';
+import 'package:do_math/model/question_service.dart';
 import 'package:do_math/model/session_models.dart';
 import 'package:do_math/model/user_model.dart';
+import 'package:do_math/model/user_service.dart';
 
 class SessionController {
   final EloController _eloController;
   final StreakController _streakController;
+  final QuestionService _questionService;
+  final UserService _userService;
 
   SessionController(
     this._eloController,
     this._streakController,
+    this._questionService,
+    this._userService,
   );
 
   //session state
@@ -67,9 +73,14 @@ class SessionController {
 
       final QuestionDistribution distribution = _eloController.getDistribution(_elo);
 
-      //_questions = fetch questions
-      //
-      //if questions == null, throw exception
+      _questions = await _questionService.fetchQuestionsForSession(
+        topic: _topic,
+        distribution: distribution,
+      );
+
+      if (_questions.isEmpty) {
+        throw Exception('No questions found for $_topic.');
+      }
 
       _questionStopwatch.reset();
       _questionStopwatch.start();
@@ -133,14 +144,17 @@ class SessionController {
       averageTimeSeconds: double.parse(avgTime.toStringAsFixed(2)),
     );
 
-    //IMPORTANT 
-    //update streak using streakController
     final int updateStreak = _streakController.calculateStreak(
       currentStreak: _user.currentStreak, lastPlayedDate: _user.lastPlayedDate
       );
       
-    //IMPORTANT
-    //update user stats using user service
+    await _userService.updateUserAfterSession(
+      userID: _user.userID,
+      topic: _topic,
+      addedScore: _runningScore,
+      newElo: _runningElo,
+      newStreak: updateStreak,
+    );
 
     isSessionComplete = true;
   }

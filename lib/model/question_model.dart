@@ -1,7 +1,9 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 enum QuestionDifficulty {easy, medium, hard}
 
 class QuestionModel {
-  final int questionID;
+  final String questionID;
   final String topic;
   final String subtopic;
   final QuestionDifficulty difficulty;
@@ -18,4 +20,28 @@ class QuestionModel {
     required this.choices, 
     required this.correctChoiceIndex,
   });
+
+  factory QuestionModel.fromFirestore(DocumentSnapshot doc) {
+    final data = doc.data() as Map<String, dynamic>;
+    return QuestionModel(
+      questionID: doc.id,
+      topic: data['topic'] ?? '',
+      subtopic: data['subtopic'] ?? '',
+      difficulty: _parseDifficulty(data['difficulty']),
+      question: data['prompt'] ?? '',
+      choices: List<String>.from(data['choices'] ?? []),
+      correctChoiceIndex: data['correctIndex'] ?? 0,
+    );
+  }
+
+  static QuestionDifficulty _parseDifficulty(String? value) {
+    switch (value?.toLowerCase()) {
+      case 'medium':
+        return QuestionDifficulty.medium;
+      case 'hard':
+        return QuestionDifficulty.hard;
+      default:
+        return QuestionDifficulty.easy;
+    }
+  }
 }
