@@ -16,17 +16,23 @@ class AuthService {
   final FirebaseAuth _auth;
   final FirebaseFirestore _db;
 
-  AuthService(this._auth, this._db,);
+  AuthService(this._auth, this._db);
 
   Stream<User?> get authStateChanges => _auth.authStateChanges();
   User? get currentUser => _auth.currentUser;
+
+  String _toSyntheticEmail(String username) {
+    return "${username.trim().toLowerCase()}@domath.edu";
+  }
 
   Future<User> signUp({required String username, required String password,}) async {
     UserCredential? credential;
 
     try {
+      final trimmedUsername = username.trim();
+
       credential = await _auth.createUserWithEmailAndPassword(
-        email: "$username@domath.edu",
+        email: _toSyntheticEmail(trimmedUsername),
         password: password,
       );
 
@@ -35,7 +41,6 @@ class AuthService {
         throw const AuthException("Account creation failed. Please try again.");
       }
 
-      final trimmedUsername = username.trim();
       await user.updateDisplayName(trimmedUsername);
 
       final newUser = UserModel(
@@ -98,7 +103,7 @@ class AuthService {
   Future<User> signIn({required String username, required String password,}) async {
     try {
       final credential = await _auth.signInWithEmailAndPassword(
-        email: "$username@domath.edu",
+        email: _toSyntheticEmail(username),
         password: password,
       );
 
@@ -132,11 +137,11 @@ class AuthService {
       case "invalid-credential":
       case "user-not-found":
       case "wrong-password":
-        return const AuthException("Invalid email or password.");
+        return const AuthException("Invalid username or password.");
       case "email-already-in-use":
-        return const AuthException("An account with this email already exists.");
+        return const AuthException("That username is already taken.");
       case "invalid-email":
-        return const AuthException("Please enter a valid email address.");
+        return const AuthException("Username can only contain letters, numbers, '.', '_', or '-'.",);
       case "weak-password":
         return const AuthException("Password must be at least 6 characters.");
       case "user-disabled":
