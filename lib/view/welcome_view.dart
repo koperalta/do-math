@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
-import 'package:do_math/controller/auth_controller.dart';
 import 'assets/app_palette.dart';
 import 'assets/app_button.dart';
-import 'login_view.dart';
-import 'signup_view.dart';
 
 class _AppTitle extends StatelessWidget {
   const _AppTitle();
@@ -168,13 +164,8 @@ class _Banner extends StatelessWidget {
 }
 
 class WelcomeView extends StatelessWidget {
-  final AuthController authController;
-
-  const WelcomeView({
-    super.key,
-    required this.authController,
-  });
-
+  const WelcomeView({super.key});
+  
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -228,14 +219,7 @@ class WelcomeView extends StatelessWidget {
                         label: 'Get Started',
                         isPrimary: true,
                         onPressed: () {
-                          authController.clearError();
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => SignupView(
-                                authController: authController,
-                              ),
-                            ),
-                          );
+                          // TODO: navigate to signup view
                         },
                       ),
                       const SizedBox(height: 12.0),
@@ -243,14 +227,7 @@ class WelcomeView extends StatelessWidget {
                         label: 'I Already Have an Account',
                         isPrimary: false,
                         onPressed: () {
-                          authController.clearError();
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => LoginView(
-                                authController: authController,
-                              ),
-                            ),
-                          );
+                          // TODO: navigate to login view
                         },
                       ),
                     ],
