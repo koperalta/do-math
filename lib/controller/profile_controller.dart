@@ -16,7 +16,7 @@ class ProfileController extends ChangeNotifier {
 
   ProfileController(
     this._userService,
-    this._streakController,
+    this._streakController, 
   );
 
   bool isLoading = false;
