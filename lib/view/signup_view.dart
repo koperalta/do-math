@@ -365,7 +365,6 @@ class _SignUpViewState extends State<SignUpView> {
                                   style: TextStyle(
                                     color: AppPalette.blue3,
                                     fontWeight: FontWeight.w800,
-                                    decoration: TextDecoration.underline,
                                   ),
                                 ),
                               ],
