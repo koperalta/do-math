@@ -1,40 +1,21 @@
+//import 'package:firebase_core/firebase_core.dart';
+//import 'firebase_options.dart';
 import 'package:flutter/material.dart';
+import 'view/welcome_view.dart';
+import 'view/assets/app_palette.dart';
 
-import 'package:do_math/controller/auth_controller.dart';
-import 'package:do_math/controller/firebase_connector.dart';
-import 'package:do_math/model/auth_service.dart';
-import 'package:do_math/view/assets/app_palette.dart';
-import 'package:do_math/view/auth_gate.dart';
-
-Future<void> main() async {
+/*Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await FirebaseConnector.initialize();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  runApp(const MyApp());
+}*/
+
+void main() {
   runApp(const MyApp());
 }
 
-class MyApp extends StatefulWidget {
+class MyApp extends StatelessWidget {
   const MyApp({super.key});
-
-  @override
-  State<MyApp> createState() => _MyAppState();
-}
-
-class _MyAppState extends State<MyApp> {
-  late final AuthController _authController;
-
-  @override
-  void initState() {
-    super.initState();
-    _authController = AuthController(
-      AuthService(FirebaseConnector.auth, FirebaseConnector.db),
-    );
-  }
-
-  @override
-  void dispose() {
-    _authController.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +31,11 @@ class _MyAppState extends State<MyApp> {
         ),
         useMaterial3: true,
       ),
-      home: AuthGate(authController: _authController),
+      home: const WelcomeView(),
+      initialRoute: '/welcome',
+      routes: {
+        '/welcome': (context) => const WelcomeView(),
+      },
     );
   }
 }
