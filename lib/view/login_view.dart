@@ -122,20 +122,22 @@ class _TextBox extends StatelessWidget {
             color: AppPalette.blue3,
             size: 22.0,
           ),
-          suffixIcon: isPassword ?
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: onToggleHide,
-              child: Padding(
-                padding: const EdgeInsets.all(12.0),
-                child: Icon(
-                  hideText ? Icons.visibility_off_rounded : Icons.visibility_rounded,
-                  color: AppPalette.blue3,
-                  size: 22.0,
-                ),
-              ),
-            )
-          : null,
+          suffixIcon: isPassword
+              ? GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onToggleHide,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12.0),
+                    child: Icon(
+                      hideText
+                          ? Icons.visibility_off_rounded
+                          : Icons.visibility_rounded,
+                      color: AppPalette.blue3,
+                      size: 22.0,
+                    ),
+                  ),
+                )
+              : null,
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 16.0,

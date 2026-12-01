@@ -5,6 +5,7 @@ import 'package:do_math/controller/firebase_connector.dart';
 import 'package:do_math/model/auth_service.dart';
 import 'view/assets/app_palette.dart';
 import 'view/auth_gate.dart';
+import 'view/home_view.dart';
 import 'view/login_view.dart';
 import 'view/signup_view.dart';
 import 'view/welcome_view.dart';
@@ -63,6 +64,7 @@ class _MyAppState extends State<MyApp> {
         '/welcome': (context) => const WelcomeView(),
         '/login': (context) => LoginView(authController: _authController),
         '/signup': (context) => SignUpView(authController: _authController),
+        '/home': (context) => const HomeView(),
         // TODO: Register future screens here:
         // '/profile': (context) => ProfileView(
         //   authController: _authController,
