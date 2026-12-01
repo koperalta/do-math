@@ -1,3 +1,4 @@
+import 'package:do_math/view/profile_view.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'package:flutter/material.dart';
@@ -33,6 +34,7 @@ class MyApp extends StatelessWidget {
       routes: {
         '/welcome': (context) => const WelcomeView(),
         '/login': (context) => const LoginView(),
+        '/profile':(context) => const ProfileView(userID: 'Un4XZRjzKUXZlChkqsIkLSiP5mq1')
       },
     );
   }
