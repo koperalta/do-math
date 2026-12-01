@@ -19,13 +19,13 @@ class AuthController extends ChangeNotifier {
   Stream<User?> get authStateChanges => _authService.authStateChanges;
   User? get currentUser => _authService.currentUser;
 
-  Future<bool> signIn({required String email, required String password}) async {
+  Future<bool> signIn({required String username, required String password}) async {
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
 
     try {
-      await _authService.signIn(email: email, password: password);
+      await _authService.signIn(username: username, password: password);
       return true;
     } on AuthException catch (e) {
       _errorMessage = e.message;
@@ -36,7 +36,7 @@ class AuthController extends ChangeNotifier {
     }
   }
 
-  Future<bool> signUp({required String username, required String email, required String password}) async {
+  Future<bool> signUp({required String username, required String password}) async {
     _isLoading = true;
     _isCreatingAccount = true;
     _errorMessage = null;
@@ -45,7 +45,6 @@ class AuthController extends ChangeNotifier {
     try {
       await _authService.signUp(
         username: username,
-        email: email,
         password: password,
       );
       return true;
