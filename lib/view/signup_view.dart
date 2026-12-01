@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+import 'package:do_math/controller/auth_controller.dart';
 import 'assets/app_palette.dart';
 import 'assets/app_button.dart';
 
 class _TopBar extends StatelessWidget {
-  const _TopBar();
+  final VoidCallback? onBack;
+
+  const _TopBar({this.onBack});
 
   @override
   Widget build(BuildContext context) {
@@ -12,7 +16,7 @@ class _TopBar extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         GestureDetector(
-          onTap: () => Navigator.pop(context),
+          onTap: onBack ?? () => Navigator.pop(context),
           child: Container(
             width: 42.0,
             height: 42.0,
@@ -70,6 +74,7 @@ class _TextBox extends StatelessWidget {
   final IconData icon;
   final bool isPassword;
   final bool hideText;
+  final bool enabled;
   final VoidCallback? onToggleHide;
   final TextInputType keyboardType;
 
@@ -79,6 +84,7 @@ class _TextBox extends StatelessWidget {
     required this.icon,
     this.isPassword = false,
     this.hideText = false,
+    this.enabled = true,
     this.onToggleHide,
     this.keyboardType = TextInputType.text,
   });
@@ -96,6 +102,7 @@ class _TextBox extends StatelessWidget {
       ),
       child: TextField(
         controller: controller,
+        enabled: enabled,
         obscureText: isPassword ? hideText : false,
         keyboardType: keyboardType,
         style: const TextStyle(
@@ -141,13 +148,20 @@ class _TextBox extends StatelessWidget {
 }
 
 class SignUpView extends StatefulWidget {
-  const SignUpView({super.key});
+  final AuthController authController;
+
+  const SignUpView({
+    super.key,
+    required this.authController,
+   });
 
   @override
   State<SignUpView> createState() => _SignUpViewState();
 }
 
 class _SignUpViewState extends State<SignUpView> {
+  static final RegExp _usernamePattern = RegExp(r'^[a-zA-Z0-9._-]+$');
+
   final TextEditingController _unameController = TextEditingController();
   final TextEditingController _pwordController = TextEditingController();
   final TextEditingController _confPwordController = TextEditingController();
@@ -163,20 +177,53 @@ class _SignUpViewState extends State<SignUpView> {
     _confPwordController.dispose();
     super.dispose();
   }
-  // TODO: change to checkValid input
-  void _checkAndSignUp() {
-    // TODO: check if username is valid (not blank)
-    // TODO: check if password is valid (not blank)
-    // TODO: password and confirm password should not match if both are blank
-    if (_pwordController.text != _confPwordController.text) {
-      setState(() {
-        _errorText = 'Password do not match.';
-      });
+
+  Future<void> _checkAndSignUp() async {
+    if (widget.authController.isLoading) return;
+
+    final username = _unameController.text.trim();
+    final password = _pwordController.text;
+    final confirmPassword = _confPwordController.text;
+
+    if (username.isEmpty) {
+      setState(() => _errorText = 'Username is required.');
       return;
-    } setState(() {
-      _errorText = '';
-    });
-    // TODO: navigate to idk
+    }
+    if (username.length < 3 || username.length > 20) {
+      setState(() => _errorText = 'Username must be 3 to 20 characters.');
+      return;
+    }
+    if (!_usernamePattern.hasMatch(username)) {
+      setState(
+        () => _errorText =
+            "Username can only contain letters, numbers, '.', '_', or '-'.",
+      );
+      return;
+    }
+    if (password.isEmpty) {
+      setState(() => _errorText = 'Password is required.');
+      return;
+    }
+    if (password.length < 6) {
+      setState(() => _errorText = 'Password must be at least 6 characters.');
+      return;
+    }
+    if (password != confirmPassword) {
+      setState(() => _errorText = 'Passwords do not match.');
+      return;
+    }
+
+    setState(() => _errorText = '');
+    FocusScope.of(context).unfocus();
+
+    final success = await widget.authController.signUp(
+      username: username,
+      password: password,
+    );
+
+    if (success && mounted) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    }
   }
 
   @override
@@ -189,114 +236,149 @@ class _SignUpViewState extends State<SignUpView> {
       child: Scaffold(
         backgroundColor: AppPalette.white1,
         body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0),
-            child: Column(
-              children: [
-                const Padding(
-                  padding: EdgeInsets.only(top: 16.0),
-                  child: _TopBar(),
-                ),
-                const SizedBox(height: 56.0),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
+          child: ListenableBuilder(
+            listenable: widget.authController,
+            builder: (context, _) {
+              final isLoading = widget.authController.isLoading;
+              final displayError = _errorText.isNotEmpty
+                  ? _errorText
+                  : (widget.authController.errorMessage ?? '');
+
+              return SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                child: Column(
                   children: [
-                    const Text(
-                      'Create an account',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: AppPalette.blue1,
-                        fontSize: 28.0,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.3,
+                    Padding(
+                      padding: const EdgeInsets.only(top: 16.0),
+                      child: _TopBar(
+                        onBack: isLoading
+                            ? () {}
+                            : () {
+                                widget.authController.clearError();
+                                Navigator.pop(context);
+                              },
                       ),
                     ),
-                    const SizedBox(height: 28.0),
-                    _TextBox(
-                      controller: _unameController,
-                      hint: 'Username',
-                      icon: Icons.person_outline_rounded,
-                      keyboardType: TextInputType.text,
-                    ),
-                    const SizedBox(height: 16.0),
-                    _TextBox(
-                      controller: _pwordController,
-                      hint: 'Password',
-                      icon: Icons.lock_outline_rounded,
-                      isPassword: true,
-                      hideText: _hidePassword,
-                      onToggleHide: () {
-                        setState(() {
-                          _hidePassword = !_hidePassword;
-                        });
-                      },
-                    ),
-                    const SizedBox(height: 16.0),
-                    _TextBox(
-                      controller: _confPwordController,
-                      hint: 'Confirm Password',
-                      icon: Icons.lock_outline_rounded,
-                      isPassword: true,
-                      hideText: _hideConfirmPassword,
-                      onToggleHide: () {
-                        setState(() {
-                          _hideConfirmPassword = !_hideConfirmPassword;
-                        });
-                      },
-                    ),
-                    if (_errorText.isNotEmpty) ...[ //Error Message aftern checkValid
-                      const SizedBox(height: 12.0),
-                      Text(
-                        _errorText,
-                        style: const TextStyle(
-                          color: Colors.redAccent,
-                          fontSize: 13.0,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 28.0),
-                    AppButton(
-                      label: 'Sign Up',
-                      isPrimary: true,
-                      onPressed: _checkAndSignUp,
-                    ),
-                    const SizedBox(height: 24.0),
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.pushReplacementNamed(context, '/login');
-                      },
-                      child: RichText(
-                        textAlign: TextAlign.center,
-                        text: const TextSpan(
+                    const SizedBox(height: 56.0),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text(
+                          'Create an account',
+                          textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 14.0,
-                            fontWeight: FontWeight.w600,
+                            color: AppPalette.blue1,
+                            fontSize: 28.0,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.3,
                           ),
-                          children: [
-                            TextSpan(
-                              text: 'Already have an account? ',
-                              style: TextStyle(
-                                color: AppPalette.blue1,
-                              ),
-                            ),
-                            TextSpan(
-                              text: 'Log in',
-                              style: TextStyle(
-                                color: AppPalette.blue3,
-                                fontWeight: FontWeight.w800,
-                                decoration: TextDecoration.underline,
-                              ),
-                            ),
-                          ],
                         ),
-                      ),
+                        const SizedBox(height: 28.0),
+                        _TextBox(
+                          controller: _unameController,
+                          hint: 'Username',
+                          icon: Icons.person_outline_rounded,
+                          keyboardType: TextInputType.text,
+                          enabled: !isLoading,
+                        ),
+                        const SizedBox(height: 16.0),
+                        _TextBox(
+                          controller: _pwordController,
+                          hint: 'Password',
+                          icon: Icons.lock_outline_rounded,
+                          isPassword: true,
+                          hideText: _hidePassword,
+                          enabled: !isLoading,
+                          onToggleHide: () {
+                            setState(() {
+                              _hidePassword = !_hidePassword;
+                            });
+                          },
+                        ),
+                        const SizedBox(height: 16.0),
+                        _TextBox(
+                          controller: _confPwordController,
+                          hint: 'Confirm Password',
+                          icon: Icons.lock_outline_rounded,
+                          isPassword: true,
+                          hideText: _hideConfirmPassword,
+                          enabled: !isLoading,
+                          onToggleHide: () {
+                            setState(() {
+                              _hideConfirmPassword = !_hideConfirmPassword;
+                            });
+                          },
+                        ),
+                        if (displayError.isNotEmpty) ...[
+                          const SizedBox(height: 12.0),
+                          Text(
+                            displayError,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Colors.redAccent,
+                              fontSize: 13.0,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 28.0),
+                        if (isLoading)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 10.0),
+                            child: CircularProgressIndicator(
+                              color: AppPalette.accent,
+                            ),
+                          )
+                        else
+                          AppButton(
+                            label: 'Sign Up',
+                            isPrimary: true,
+                            onPressed: _checkAndSignUp,
+                          ),
+                        const SizedBox(height: 24.0),
+                        GestureDetector(
+                          onTap: isLoading
+                              ? null
+                              : () {
+                                  widget.authController.clearError();
+                                  Navigator.pushReplacementNamed(
+                                    context,
+                                    '/login',
+                                  );
+                                },
+                          child: RichText(
+                            textAlign: TextAlign.center,
+                            text: const TextSpan(
+                              style: TextStyle(
+                                fontSize: 14.0,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              children: [
+                                TextSpan(
+                                  text: 'Already have an account? ',
+                                  style: TextStyle(
+                                    color: AppPalette.blue1,
+                                  ),
+                                ),
+                                TextSpan(
+                                  text: 'Log in',
+                                  style: TextStyle(
+                                    color: AppPalette.blue3,
+                                    fontWeight: FontWeight.w800,
+                                    decoration: TextDecoration.underline,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
+                    const SizedBox(height: 48.0),
                   ],
                 ),
-                const SizedBox(height: 48.0),
-              ],
-            ),
+              );
+            },
           ),
         ),
       ),
