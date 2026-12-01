@@ -2,16 +2,19 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import 'package:do_math/controller/auth_controller.dart';
-import 'assets/app_button.dart';
+import 'package:do_math/controller/profile_controller.dart';
 import 'assets/app_palette.dart';
+import 'home_view.dart';
 import 'welcome_view.dart';
 
 class AuthGate extends StatefulWidget {
   final AuthController authController;
+  final ProfileController profileController;
 
   const AuthGate({
     super.key,
     required this.authController,
+    required this.profileController,
   });
 
   @override
@@ -50,10 +53,10 @@ class _AuthGateState extends State<AuthGate> {
             if (isSignedIn) {
               final user = widget.authController.currentUser ?? snapshot.data!;
 
-              // TODO: Replace _HomePlaceholder with HomeView once ready.
-              return _HomePlaceholder(
-                user: user,
+              return HomeView(
+                key: ValueKey(user.uid),
                 authController: widget.authController,
+                profileController: widget.profileController,
               );
             }
 
@@ -61,83 +64,6 @@ class _AuthGateState extends State<AuthGate> {
           },
         );
       },
-    );
-  }
-}
-
-class _HomePlaceholder extends StatelessWidget {
-  final User user;
-  final AuthController authController;
-
-  const _HomePlaceholder({
-    required this.user,
-    required this.authController,
-  });
-
-  Future<void> _handleSignOut(BuildContext context) async {
-    await authController.signOut();
-    if (context.mounted) {
-      Navigator.of(context).popUntil((route) => route.isFirst);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppPalette.white1,
-      appBar: AppBar(
-        backgroundColor: AppPalette.white1,
-        title: const Text(
-          'doMath',
-          style: TextStyle(
-            color: AppPalette.blue3,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Sign Out',
-            onPressed: () => _handleSignOut(context),
-            icon: const Icon(Icons.logout_rounded, color: AppPalette.blue3),
-          ),
-        ],
-      ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 400.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Signed in as ${user.displayName ?? 'Player'}',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: AppPalette.blue1,
-                    fontSize: 22.0,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: 8.0),
-                Text(
-                  'UID: ${user.uid}',
-                  style: TextStyle(
-                    color: AppPalette.blue2.withValues(alpha: 0.7),
-                    fontSize: 12.0,
-                  ),
-                ),
-                const SizedBox(height: 28.0),
-                AppButton(
-                  label: 'Sign Out',
-                  isPrimary: false,
-                  onPressed: () => _handleSignOut(context),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

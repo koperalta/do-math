@@ -1,17 +1,10 @@
 import 'package:do_math/controller/auth_controller.dart';
-import 'package:do_math/controller/firebase_connector.dart';
 import 'package:do_math/controller/profile_controller.dart';
-import 'package:do_math/controller/streak_controller.dart';
-import 'package:do_math/model/auth_service.dart';
 import 'package:do_math/model/profile_models.dart';
-import 'package:do_math/model/user_service.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'assets/app_palette.dart';
 import 'assets/app_button.dart';
-
 
 class _TopBar extends StatelessWidget {
   const _TopBar();
@@ -228,7 +221,6 @@ class _MasteryTable extends StatelessWidget {
       ),
       child: Column(
         children: [
-          // Table Header
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
             decoration: const BoxDecoration(
@@ -287,8 +279,6 @@ class _MasteryTable extends StatelessWidget {
               ],
             ),
           ),
-
-          // Table Rows
           ...List.generate(rows.length, (index) {
             final row = rows[index];
             final bool isLast = index == rows.length - 1;
@@ -382,10 +372,14 @@ class _MasteryTable extends StatelessWidget {
 
 class ProfileView extends StatefulWidget {
   final String userID;
+  final AuthController authController;
+  final ProfileController profileController;
 
   const ProfileView({
     super.key,
     required this.userID,
+    required this.authController,
+    required this.profileController,
   });
 
   @override
@@ -393,33 +387,20 @@ class ProfileView extends StatefulWidget {
 }
 
 class _ProfileViewState extends State<ProfileView> {
-  late final ProfileController _profileController;
-  late final AuthController _authController;
-
   @override
   void initState() {
     super.initState();
-    _profileController = ProfileController(
-      UserService(),
-      StreakController(),
-    );
-    _authController = AuthController(
-      AuthService(FirebaseConnector.auth, FirebaseConnector.db),
-    );
-    _profileController.loadProfile(widget.userID);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (widget.userID.isNotEmpty && mounted) {
+        widget.profileController.loadProfile(widget.userID);
+      }
+    });
   }
 
-  @override
-  void dispose() {
-    _profileController.dispose();
-    _authController.dispose();
-    super.dispose();
-  }
   Future<void> _handleSignOut() async {
-    await _authController.signOut();
+    await widget.authController.signOut();
     if (!mounted) return;
-
-    Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
+    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   @override
@@ -433,16 +414,20 @@ class _ProfileViewState extends State<ProfileView> {
         backgroundColor: AppPalette.white1,
         body: SafeArea(
           child: ListenableBuilder(
-            listenable: _profileController,
+            listenable: widget.profileController,
             builder: (context, _) {
-              if (_profileController.isLoading) {
+              final user = widget.profileController.user;
+              final bool isMatchingUser =
+                  user != null && user.userID == widget.userID;
+
+              if (widget.profileController.isLoading && !isMatchingUser) {
                 return const Center(
                   child: CircularProgressIndicator(color: AppPalette.blue3),
                 );
               }
 
-              if (_profileController.errorMessage != null ||
-                  _profileController.user == null) {
+              if (widget.profileController.errorMessage != null ||
+                  !isMatchingUser) {
                 return Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24.0),
                   child: Column(
@@ -456,7 +441,7 @@ class _ProfileViewState extends State<ProfileView> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              _profileController.errorMessage ??
+                              widget.profileController.errorMessage ??
                                   'Unable to load profile.',
                               textAlign: TextAlign.center,
                               style: const TextStyle(
@@ -470,7 +455,8 @@ class _ProfileViewState extends State<ProfileView> {
                               label: 'Retry',
                               isPrimary: true,
                               onPressed: () {
-                                _profileController.loadProfile(widget.userID);
+                                widget.profileController
+                                    .loadProfile(widget.userID);
                               },
                             ),
                           ],
@@ -480,8 +466,6 @@ class _ProfileViewState extends State<ProfileView> {
                   ),
                 );
               }
-
-              final user = _profileController.user!;
 
               return SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(horizontal: 24.0),
@@ -495,8 +479,6 @@ class _ProfileViewState extends State<ProfileView> {
                     const SizedBox(height: 28.0),
                     _ProfileHeader(username: user.username),
                     const SizedBox(height: 24.0),
-
-                    // Stats Row
                     Row(
                       children: [
                         _StatCard(
@@ -515,15 +497,13 @@ class _ProfileViewState extends State<ProfileView> {
                         const SizedBox(width: 12.0),
                         _StatCard(
                           label: 'Streak',
-                          value: '${_profileController.displayStreak}d',
+                          value: '${widget.profileController.displayStreak}d',
                           icon: Icons.local_fire_department_rounded,
                           iconBgColor: AppPalette.accent,
                         ),
                       ],
                     ),
                     const SizedBox(height: 32.0),
-
-                    // Mastery Section
                     const Text(
                       'Topic Mastery',
                       style: TextStyle(
@@ -534,7 +514,7 @@ class _ProfileViewState extends State<ProfileView> {
                       ),
                     ),
                     const SizedBox(height: 12.0),
-                    _MasteryTable(rows: _profileController.masteryTable),
+                    _MasteryTable(rows: widget.profileController.masteryTable),
                     const SizedBox(height: 32.0),
                     AppButton(
                       label: 'Sign Out',

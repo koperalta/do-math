@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 
 import 'package:do_math/controller/auth_controller.dart';
 import 'package:do_math/controller/firebase_connector.dart';
+import 'package:do_math/controller/profile_controller.dart';
+import 'package:do_math/controller/streak_controller.dart';
 import 'package:do_math/model/auth_service.dart';
+import 'package:do_math/model/user_service.dart';
 import 'view/assets/app_palette.dart';
 import 'view/auth_gate.dart';
 import 'view/home_view.dart';
 import 'view/login_view.dart';
+import 'view/profile_view.dart';
 import 'view/signup_view.dart';
 import 'view/welcome_view.dart';
 
@@ -25,9 +29,9 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> {
   late final AuthController _authController;
+  late final ProfileController _profileController;
 
-  // TODO: Instantiate shared controllers here as their views are ready:
-  // late final ProfileController _profileController;
+  // TODO: Instantiate remaining shared controllers here as their views are ready:
   // late final SessionController _sessionController;
   // late final DailyChallengeController _dailyChallengeController;
 
@@ -37,11 +41,16 @@ class _MyAppState extends State<MyApp> {
     _authController = AuthController(
       AuthService(FirebaseConnector.auth, FirebaseConnector.db),
     );
+    _profileController = ProfileController(
+      UserService(),
+      StreakController(),
+    );
   }
 
   @override
   void dispose() {
     _authController.dispose();
+    _profileController.dispose();
     super.dispose();
   }
 
@@ -59,17 +68,23 @@ class _MyAppState extends State<MyApp> {
         ),
         useMaterial3: true,
       ),
-      home: AuthGate(authController: _authController),
+      home: AuthGate(
+        authController: _authController,
+        profileController: _profileController,
+      ),
       routes: {
         '/welcome': (context) => const WelcomeView(),
         '/login': (context) => LoginView(authController: _authController),
         '/signup': (context) => SignUpView(authController: _authController),
-        '/home': (context) => const HomeView(),
-        // TODO: Register future screens here:
-        // '/profile': (context) => ProfileView(
-        //   authController: _authController,
-        //   profileController: _profileController,
-        // ),
+        '/home': (context) => HomeView(
+              authController: _authController,
+              profileController: _profileController,
+            ),
+        '/profile': (context) => ProfileView(
+              userID: _authController.currentUser?.uid ?? '',
+              authController: _authController,
+              profileController: _profileController,
+            ),
       },
     );
   }

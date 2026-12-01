@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+
+import 'package:do_math/controller/auth_controller.dart';
+import 'package:do_math/controller/daily_challenge_controller.dart';
+import 'package:do_math/controller/profile_controller.dart';
 import 'assets/app_palette.dart';
 import 'assets/app_button.dart';
 
@@ -198,19 +202,13 @@ class _BottomTab extends StatelessWidget {
 }
 
 class HomeView extends StatefulWidget {
-  final String username;
-  final int dailyStreak;
-  final int weeklyScore;
-  final int totalScore;
-  final bool isDailyChallengeDone;
+  final AuthController authController;
+  final ProfileController profileController;
 
   const HomeView({
     super.key,
-    this.username = 'Player',
-    this.dailyStreak = 0,
-    this.weeklyScore = 0,
-    this.totalScore = 0,
-    this.isDailyChallengeDone = false,
+    required this.authController,
+    required this.profileController,
   });
 
   @override
@@ -218,260 +216,336 @@ class HomeView extends StatefulWidget {
 }
 
 class _HomeViewState extends State<HomeView> {
-  int _selectedTab = 0;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadCurrentUser();
+    });
+  }
+
+  void _loadCurrentUser() {
+    final uid = widget.authController.currentUser?.uid;
+    if (uid != null && mounted) {
+      widget.profileController.loadProfile(uid);
+    }
+  }
+
+  Future<void> _openProfile() async {
+    await Navigator.pushNamed(context, '/profile');
+    if (mounted) {
+      _loadCurrentUser();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final Color streakColor =
-        widget.isDailyChallengeDone ? AppPalette.accent : Colors.grey;
+    final String? activeUid = widget.authController.currentUser?.uid;
 
     return Scaffold(
       backgroundColor: AppPalette.white1,
       body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20.0,
-                  vertical: 16.0,
+        child: ListenableBuilder(
+          listenable: widget.profileController,
+          builder: (context, _) {
+            final user = widget.profileController.user;
+            final bool isCurrentUserLoaded =
+                user != null && (activeUid == null || user.userID == activeUid);
+
+            if (widget.profileController.isLoading && !isCurrentUserLoaded) {
+              return const Center(
+                child: CircularProgressIndicator(color: AppPalette.blue3),
+              );
+            }
+
+            if (!isCurrentUserLoaded) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        widget.profileController.errorMessage ??
+                            'Unable to load player data.',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: AppPalette.blue1,
+                          fontSize: 16.0,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 20.0),
+                      AppButton(
+                        label: 'Retry',
+                        isPrimary: true,
+                        onPressed: _loadCurrentUser,
+                      ),
+                    ],
+                  ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              );
+            }
+
+            final String todayUtc =
+                DailyChallengeController.formatUtcDateKey(DateTime.now().toUtc());
+            final bool isDailyChallengeDone =
+                user.lastDailyChallengeDate == todayUtc;
+            final int dailyStreak = widget.profileController.displayStreak;
+            final Color streakColor =
+                dailyStreak > 0 ? AppPalette.accent : Colors.grey;
+
+            return Column(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20.0,
+                      vertical: 16.0,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
-                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Container(
-                              width: 34.0,
-                              height: 34.0,
-                              decoration: BoxDecoration(
-                                color: AppPalette.blue3,
-                                borderRadius: BorderRadius.circular(10.0),
-                              ),
-                              child: const Icon(
-                                Icons.calculate_rounded,
-                                color: AppPalette.white1,
-                                size: 20.0,
-                              ),
-                            ),
-                            const SizedBox(width: 8.0),
-                            const Text(
-                              'doMath',
-                              style: TextStyle(
-                                color: AppPalette.blue3,
-                                fontSize: 22.0,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
-                          ],
-                        ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.local_fire_department_rounded,
-                              color: streakColor,
-                              size: 18.0,
-                            ),
-                            const SizedBox(width: 4.0),
-                            Text(
-                              '${widget.dailyStreak}',
-                              style: TextStyle(
-                                color: streakColor,
-                                fontSize: 13.0,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            const SizedBox(width: 12.0),
-                            Text(
-                              '${widget.weeklyScore} Weekly Points',
-                              style: const TextStyle(
-                                color: AppPalette.blue2,
-                                fontSize: 13.0,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 20.0),
-                    Text(
-                      'Hello, ${widget.username}',
-                      style: const TextStyle(
-                        color: AppPalette.blue1,
-                        fontSize: 24.0,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    const SizedBox(height: 4.0),
-                    Text(
-                      'Total Score: ${widget.totalScore}',
-                      style: const TextStyle(
-                        color: AppPalette.blue2,
-                        fontSize: 13.0,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 20.0),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(16.0),
-                      decoration: BoxDecoration(
-                        color: AppPalette.blue5,
-                        borderRadius: BorderRadius.circular(16.0),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.track_changes_rounded,
-                                color: AppPalette.blue3,
-                                size: 20.0,
-                              ),
-                              SizedBox(width: 6.0),
-                              Text(
-                                'Daily Challenge',
-                                style: TextStyle(
-                                  color: AppPalette.blue1,
-                                  fontSize: 18.0,
-                                  fontWeight: FontWeight.w800,
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 34.0,
+                                  height: 34.0,
+                                  decoration: BoxDecoration(
+                                    color: AppPalette.blue3,
+                                    borderRadius: BorderRadius.circular(10.0),
+                                  ),
+                                  child: const Icon(
+                                    Icons.calculate_rounded,
+                                    color: AppPalette.white1,
+                                    size: 20.0,
+                                  ),
                                 ),
+                                const SizedBox(width: 8.0),
+                                const Text(
+                                  'doMath',
+                                  style: TextStyle(
+                                    color: AppPalette.blue3,
+                                    fontSize: 22.0,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.local_fire_department_rounded,
+                                  color: streakColor,
+                                  size: 18.0,
+                                ),
+                                const SizedBox(width: 4.0),
+                                Text(
+                                  '$dailyStreak',
+                                  style: TextStyle(
+                                    color: streakColor,
+                                    fontSize: 13.0,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(width: 12.0),
+                                Text(
+                                  '${user.weeklyScore} Weekly Points',
+                                  style: const TextStyle(
+                                    color: AppPalette.blue2,
+                                    fontSize: 13.0,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 20.0),
+                        Text(
+                          'Hello, ${user.username}',
+                          style: const TextStyle(
+                            color: AppPalette.blue1,
+                            fontSize: 24.0,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        const SizedBox(height: 4.0),
+                        Text(
+                          'Total Score: ${user.totalScore}',
+                          style: const TextStyle(
+                            color: AppPalette.blue2,
+                            fontSize: 13.0,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 20.0),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(16.0),
+                          decoration: BoxDecoration(
+                            color: AppPalette.blue5,
+                            borderRadius: BorderRadius.circular(16.0),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.track_changes_rounded,
+                                    color: AppPalette.blue3,
+                                    size: 20.0,
+                                  ),
+                                  SizedBox(width: 6.0),
+                                  Text(
+                                    'Daily Challenge',
+                                    style: TextStyle(
+                                      color: AppPalette.blue1,
+                                      fontSize: 18.0,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 4.0),
+                              Text(
+                                isDailyChallengeDone
+                                    ? "You've completed today's challenge! Come back tomorrow."
+                                    : 'Complete your daily challenges to boost your weekly score and keep your streak!',
+                                style: const TextStyle(
+                                  color: AppPalette.blue2,
+                                  fontSize: 13.0,
+                                ),
+                              ),
+                              const SizedBox(height: 12.0),
+                              AppButton(
+                                label: isDailyChallengeDone
+                                    ? 'Completed Today'
+                                    : 'Start Daily Challenge',
+                                isPrimary: !isDailyChallengeDone,
+                                onPressed: () {
+                                  if (isDailyChallengeDone) return;
+                                  // TODO: open daily challenge view
+                                },
                               ),
                             ],
                           ),
-                          const SizedBox(height: 4.0),
-                          const Text(
-                            'Complete your daily challenges to boost your weekly score and keep your streak!',
-                            style: TextStyle(
-                              color: AppPalette.blue2,
-                              fontSize: 13.0,
-                            ),
-                          ),
-                          const SizedBox(height: 12.0),
-                          AppButton(
-                            label: 'Start Daily Challenge',
-                            isPrimary: true,
-                            onPressed: () {
-                              // TODO: start daily challenge
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 24.0),
-                    const Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      children: [
-                        Text(
-                          'Topics',
-                          style: TextStyle(
-                            color: AppPalette.blue1,
-                            fontSize: 20.0,
-                            fontWeight: FontWeight.w800,
-                          ),
                         ),
-                        Text(
-                          'Select a topic to start',
-                          style: TextStyle(
-                            color: AppPalette.blue2,
-                            fontSize: 13.0,
-                          ),
+                        const SizedBox(height: 24.0),
+                        const Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Text(
+                              'Topics',
+                              style: TextStyle(
+                                color: AppPalette.blue1,
+                                fontSize: 20.0,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            Text(
+                              'Select a topic to start',
+                              style: TextStyle(
+                                color: AppPalette.blue2,
+                                fontSize: 13.0,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12.0),
+                        _TopicCard(
+                          icon: Icons.functions_rounded,
+                          topicName: 'Algebra',
+                          elo: user.topicElo['algebra'] ?? 0,
+                          accuracyPercent:
+                              (user.runningAccuracy['algebra'] ?? 0.0).round(),
+                          weeklyPoints:
+                              user.weeklyCategoricalScores['algebra'] ?? 0,
+                          masteryPercent:
+                              (user.topicMastery['algebra'] ?? 0.0).round(),
+                          onTap: () {
+                            // TODO: open Algebra quiz
+                          },
+                        ),
+                        const SizedBox(height: 14.0),
+                        _TopicCard(
+                          icon: Icons.change_history_rounded,
+                          topicName: 'Geometry',
+                          elo: user.topicElo['geometry'] ?? 0,
+                          accuracyPercent:
+                              (user.runningAccuracy['geometry'] ?? 0.0).round(),
+                          weeklyPoints:
+                              user.weeklyCategoricalScores['geometry'] ?? 0,
+                          masteryPercent:
+                              (user.topicMastery['geometry'] ?? 0.0).round(),
+                          onTap: () {
+                            // TODO: open Geometry quiz
+                          },
+                        ),
+                        const SizedBox(height: 14.0),
+                        _TopicCard(
+                          icon: Icons.bar_chart_rounded,
+                          topicName: 'Probability',
+                          elo: user.topicElo['probability'] ?? 0,
+                          accuracyPercent:
+                              (user.runningAccuracy['probability'] ?? 0.0)
+                                  .round(),
+                          weeklyPoints:
+                              user.weeklyCategoricalScores['probability'] ?? 0,
+                          masteryPercent:
+                              (user.topicMastery['probability'] ?? 0.0).round(),
+                          onTap: () {
+                            // TODO: open Probability quiz
+                          },
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12.0),
-                    _TopicCard(
-                      icon: Icons.functions_rounded,
-                      topicName: 'Algebra',
-                      elo: 1000, // get elo database
-                      accuracyPercent: 0, // get accuracy database
-                      weeklyPoints: 0, // get weekly points database
-                      masteryPercent: 50, // get mastery percent database
-                      onTap: () {
-                        // TODO: open Algebra quiz
-                      },
-                    ),
-                    const SizedBox(height: 14.0),
-                    _TopicCard(
-                      icon: Icons.change_history_rounded,
-                      topicName: 'Geometry',
-                      elo: 1000, // get elo database
-                      accuracyPercent: 0, // get accuracy database
-                      weeklyPoints: 0, // get weekly points database
-                      masteryPercent: 25, // get mastery percent database
-                      onTap: () {
-                        // TODO: open Geometry quiz
-                      },
-                    ),
-                    const SizedBox(height: 14.0),
-                    _TopicCard(
-                      icon: Icons.bar_chart_rounded,
-                      topicName: 'Statistics',
-                      elo: 1000, // get elo database
-                      accuracyPercent: 0, // get accuracy database
-                      weeklyPoints: 0, // get weekly points database
-                      masteryPercent: 100, // get mastery percent database
-                      onTap: () {
-                        // TODO: open Statistics quiz
-                      },
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 10.0),
-              decoration: const BoxDecoration(
-                color: AppPalette.white1,
-                border: Border(top: BorderSide(color: AppPalette.blue4)),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  _BottomTab(
-                    icon: Icons.home_rounded,
-                    label: 'Home',
-                    isActive: _selectedTab == 0,
-                    onTap: () {
-                      setState(() {
-                        _selectedTab = 0;
-                      });
-                    },
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 10.0),
+                  decoration: const BoxDecoration(
+                    color: AppPalette.white1,
+                    border: Border(top: BorderSide(color: AppPalette.blue4)),
                   ),
-                  _BottomTab(
-                    icon: Icons.leaderboard_rounded,
-                    label: 'Leaderboards',
-                    isActive: _selectedTab == 1,
-                    onTap: () {
-                      setState(() {
-                        _selectedTab = 1;
-                      });
-                    },
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      _BottomTab(
+                        icon: Icons.home_rounded,
+                        label: 'Home',
+                        isActive: true,
+                        onTap: () {},
+                      ),
+                      _BottomTab(
+                        icon: Icons.leaderboard_rounded,
+                        label: 'Leaderboards',
+                        isActive: false,
+                        onTap: () {
+                          // TODO: navigate to leaderboards view
+                        },
+                      ),
+                      _BottomTab(
+                        icon: Icons.person_rounded,
+                        label: 'Profile',
+                        isActive: false,
+                        onTap: _openProfile,
+                      ),
+                    ],
                   ),
-                  _BottomTab(
-                    icon: Icons.person_rounded,
-                    label: 'Profile',
-                    isActive: _selectedTab == 2,
-                    onTap: () {
-                      setState(() {
-                        _selectedTab = 2;
-                      });
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ],
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
