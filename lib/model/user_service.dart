@@ -20,6 +20,9 @@ class UserService {
     required int addedScore,
     required int newElo,
     required int newStreak,
+    required int newPeakElo,
+    required double newRunningAccuracy,
+    required double newTopicMastery,
   }) async {
     await _db.collection('users').doc(userID).update({
       'overallScore': FieldValue.increment(addedScore),
@@ -27,6 +30,9 @@ class UserService {
       'categoryScores.$topic': FieldValue.increment(addedScore),
       'weeklyCategoryScores.$topic': FieldValue.increment(addedScore),
       'elo.$topic': newElo,
+      'peakElo.$topic': newPeakElo,
+      'runningAccuracy.$topic': newRunningAccuracy,
+      'topicMastery.$topic': newTopicMastery,
       'currentStreak': newStreak,
       'lastPlayedDate': FieldValue.serverTimestamp(),
     });

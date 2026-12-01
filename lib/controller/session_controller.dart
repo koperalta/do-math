@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:do_math/controller/elo_controller.dart';
 import 'package:do_math/controller/streak_controller.dart';
 import 'package:do_math/model/question_model.dart';
@@ -151,13 +153,34 @@ class SessionController extends ChangeNotifier{
     final int updateStreak = _streakController.calculateStreak(
       currentStreak: _user.currentStreak, lastPlayedDate: _user.lastPlayedDate
       );
-      
+    
+    final double sessionAccuracy = _questions.isEmpty ? 0.0 : (_correctCount / _questions.length) * 100.0;
+
+    final double previousAccuracy = _user.runningAccuracy[_topic] ?? 0.0;
+    final double updatedAccuracy = previousAccuracy == 0.0 ? sessionAccuracy : (previousAccuracy * 0.8) + (sessionAccuracy * 0.2);
+
+    final int previousPeakElo = _user.peakElo[_topic] ?? 0;
+    final double previousMastery = _user.topicMastery[_topic] ?? 0.0;
+
+    int updatedPeakElo = previousPeakElo;
+    double updatedMastery = previousMastery;
+
+    if (_runningElo > previousPeakElo) {
+      updatedPeakElo = _runningElo;
+      final double eloProgress = (updatedPeakElo / 900.0).clamp(0.0, 1.0) * 100.0;
+      final double calculatedMastery = (eloProgress * 0.80) + (updatedAccuracy * 0.20);
+      updatedMastery = max(previousMastery, calculatedMastery).clamp(0.0, 100.0);
+    }
+
     await _userService.updateUserAfterSession(
       userID: _user.userID,
       topic: _topic,
       addedScore: _runningScore,
       newElo: _runningElo,
       newStreak: updateStreak,
+      newPeakElo: updatedPeakElo,
+      newRunningAccuracy: double.parse(updatedAccuracy.toStringAsFixed(1)),
+      newTopicMastery: double.parse(updatedMastery.toStringAsFixed(1)),
     );
 
     isSessionComplete = true;
