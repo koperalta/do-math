@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+import 'package:do_math/controller/auth_controller.dart';
 import 'assets/app_palette.dart';
 import 'assets/app_button.dart';
+import 'login_view.dart';
+import 'signup_view.dart';
 
 class _AppTitle extends StatelessWidget {
   const _AppTitle();
@@ -164,8 +168,13 @@ class _Banner extends StatelessWidget {
 }
 
 class WelcomeView extends StatelessWidget {
-  const WelcomeView({super.key});
-  
+  final AuthController authController;
+
+  const WelcomeView({
+    super.key,
+    required this.authController,
+  });
+
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -219,7 +228,14 @@ class WelcomeView extends StatelessWidget {
                         label: 'Get Started',
                         isPrimary: true,
                         onPressed: () {
-                          // TODO: navigate to signup view
+                          authController.clearError();
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => SignupView(
+                                authController: authController,
+                              ),
+                            ),
+                          );
                         },
                       ),
                       const SizedBox(height: 12.0),
@@ -227,7 +243,14 @@ class WelcomeView extends StatelessWidget {
                         label: 'I Already Have an Account',
                         isPrimary: false,
                         onPressed: () {
-                          // TODO: navigate to login view
+                          authController.clearError();
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => LoginView(
+                                authController: authController,
+                              ),
+                            ),
+                          );
                         },
                       ),
                     ],

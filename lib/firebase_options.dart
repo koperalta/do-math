@@ -17,29 +17,17 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
         return android;
       case TargetPlatform.iOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for ios - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return ios;
       case TargetPlatform.macOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for macos - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return macos;
       case TargetPlatform.windows:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for windows - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return windows;
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
@@ -58,5 +46,42 @@ class DefaultFirebaseOptions {
     messagingSenderId: '786630596393',
     projectId: 'domath-6b388',
     storageBucket: 'domath-6b388.firebasestorage.app',
+  );
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyDfmmOgHNA31WnNdEQxkai_zs6aEc0C3hQ',
+    appId: '1:786630596393:web:b1d46facff5a39c0564938',
+    messagingSenderId: '786630596393',
+    projectId: 'domath-6b388',
+    authDomain: 'domath-6b388.firebaseapp.com',
+    storageBucket: 'domath-6b388.firebasestorage.app',
+    measurementId: 'G-E5TSPE0NGK',
+  );
+
+  static const FirebaseOptions macos = FirebaseOptions(
+    apiKey: 'AIzaSyCvyd6yZhuSVrL5_t5tsMxXmckzxN9e2PA',
+    appId: '1:786630596393:ios:05208fe2a43d6f19564938',
+    messagingSenderId: '786630596393',
+    projectId: 'domath-6b388',
+    storageBucket: 'domath-6b388.firebasestorage.app',
+    iosBundleId: 'com.example.doMath',
+  );
+
+  static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: 'AIzaSyCvyd6yZhuSVrL5_t5tsMxXmckzxN9e2PA',
+    appId: '1:786630596393:ios:05208fe2a43d6f19564938',
+    messagingSenderId: '786630596393',
+    projectId: 'domath-6b388',
+    storageBucket: 'domath-6b388.firebasestorage.app',
+    iosBundleId: 'com.example.doMath',
+  );
+
+  static const FirebaseOptions windows = FirebaseOptions(
+    apiKey: 'AIzaSyDfmmOgHNA31WnNdEQxkai_zs6aEc0C3hQ',
+    appId: '1:786630596393:web:010b7d1f52583595564938',
+    messagingSenderId: '786630596393',
+    projectId: 'domath-6b388',
+    authDomain: 'domath-6b388.firebaseapp.com',
+    storageBucket: 'domath-6b388.firebasestorage.app',
+    measurementId: 'G-5ETKHYTSG0',
   );
 }
