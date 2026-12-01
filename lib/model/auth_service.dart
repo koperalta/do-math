@@ -58,6 +58,21 @@ class AuthService {
           'geometry': 0,
           'probability': 0,
         },
+        peakElo: const {
+          'algebra': 0,
+          'geometry': 0,
+          'probability': 0,
+        },
+        runningAccuracy: const {
+          'algebra': 0.0,
+          'geometry': 0.0,
+          'probability': 0.0,
+        },
+        topicMastery: const {
+          'algebra': 0.0,
+          'geometry': 0.0,
+          'probability': 0.0,
+        },
         currentStreak: 0,
         lastPlayedDate: null,
       );
