@@ -15,7 +15,7 @@ class AuthService {
   final FirebaseAuth _auth;
   final FirebaseFirestore _db;
 
-  AuthService({required this._auth, required this._db,});
+  AuthService(this._auth, this._db,);
 
   Stream<User?> get authStateChanges => _auth.authStateChanges();
   User? get currentUser => _auth.currentUser;
@@ -34,12 +34,12 @@ class AuthService {
         throw const AuthException("Account creation failed. Please try again.");
       }
 
-      await user.updateDisplayName(username.trim());
-      await user.reload();
+      final trimmedUsername = username.trim();
+      await user.updateDisplayName(trimmedUsername);
 
       await _db.collection("users").doc(user.uid).set({
         "userID": user.uid,
-        "username": user.displayName,
+        "username": trimmedUsername,
         "totalScore": 0,
         "categoryScores": {
           "algebra": 0,
