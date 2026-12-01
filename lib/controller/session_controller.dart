@@ -7,8 +7,9 @@ import 'package:do_math/model/question_service.dart';
 import 'package:do_math/model/session_models.dart';
 import 'package:do_math/model/user_model.dart';
 import 'package:do_math/model/user_service.dart';
+import 'package:flutter/foundation.dart';
 
-class SessionController {
+class SessionController extends ChangeNotifier{
   final EloController _eloController;
   final StreakController _streakController;
   final QuestionService _questionService;
@@ -63,6 +64,7 @@ class SessionController {
     errorMessage = null;
     sessionResult = null;
 
+    notifyListeners();
     try {
       _user = user;
       _topic = sessionType;
@@ -92,6 +94,7 @@ class SessionController {
     }
     finally {
       isLoading = false;
+      notifyListeners();
     }
   }
 
@@ -124,6 +127,7 @@ class SessionController {
       _currentQuestion++;
       _questionStopwatch.reset();
       _questionStopwatch.start();
+      notifyListeners();
     } 
     else {
       await _finishSession();
@@ -180,6 +184,7 @@ class SessionController {
     );
 
     isSessionComplete = true;
+    notifyListeners();
   }
 
   int _calculateQuestionPoints(QuestionDifficulty difficulty, double seconds) {
