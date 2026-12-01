@@ -222,7 +222,7 @@ class _LoginViewState extends State<LoginView> {
                     const SizedBox(height: 24.0),
                     GestureDetector(
                       onTap: () {
-                        // TODO: navigate to signup
+                        Navigator.pushReplacementNamed(context, '/signup');
                       },
                       child: RichText(
                         textAlign: TextAlign.center,

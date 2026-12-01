@@ -219,7 +219,7 @@ class WelcomeView extends StatelessWidget {
                         label: 'Get Started',
                         isPrimary: true,
                         onPressed: () {
-                          // TODO: navigate to signup view
+                          Navigator.pushNamed(context, '/signup');
                         },
                       ),
                       const SizedBox(height: 12.0),
