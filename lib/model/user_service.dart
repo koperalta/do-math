@@ -1,0 +1,54 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:do_math/model/user_model.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+class UserService {
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
+
+  Future<void> createUser(UserModel user) async {
+    await _db.collection('users').doc(user.userID).set(user.toFirestore());
+  }
+
+  Future<UserModel?> getUser(String userID) async {
+    final doc = await _db.collection('users').doc(userID).get();
+    if (!doc.exists) return null;
+    return UserModel.fromFirestore(doc);
+  }
+
+  Future<void> updateUserAfterSession({
+    required String userID,
+    required String topic,
+    required int addedScore,
+    required int newElo,
+    required int newStreak,
+  }) async {
+    await _db.collection('users').doc(userID).update({
+      'overallScore': FieldValue.increment(addedScore),
+      'weeklyOverallScore': FieldValue.increment(addedScore),
+      'categoryScores.$topic': FieldValue.increment(addedScore),
+      'weeklyCategoryScores.$topic': FieldValue.increment(addedScore),
+      'elo.$topic': newElo,
+      'currentStreak': newStreak,
+      'lastPlayedDate': FieldValue.serverTimestamp(),
+    });
+  }
+
+  Future<List<UserModel>> getLeaderboard({
+    String? topic,
+    required bool weekly,
+    int n = 20,
+  }) async {
+    final String fetchCat;
+    if (topic == null) {
+      fetchCat = weekly ? 'weeklyScore' : 'totalScore';
+    } else {
+      fetchCat = weekly
+          ? 'weeklyCategoricalScores.$topic'
+          : 'categoryScores.$topic';
+    }
+
+    final list = await _db.collection('users').orderBy(fetchCat, descending: true).limit(n).get();
+
+    return list.docs.map((doc) => UserModel.fromFirestore(doc)).toList();
+  }
+}
