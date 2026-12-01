@@ -9,6 +9,9 @@ class UserModel {
   final Map<String, int> weeklyCategoricalScores;
   final Map<String, int> topicElo;
   final int currentStreak;
+  final Map<String, int> peakElo;
+  final Map<String, double> runningAccuracy;
+  final Map<String, double> topicMastery;
   final DateTime? lastPlayedDate;
 
   const UserModel({
@@ -19,7 +22,10 @@ class UserModel {
     required this.weeklyScore, 
     required this.weeklyCategoricalScores, 
     required this.topicElo, 
-    required this.currentStreak, 
+    required this.currentStreak,
+    required this.peakElo,
+    required this.runningAccuracy,
+    required this.topicMastery,
     this.lastPlayedDate,
   });
 
@@ -39,6 +45,11 @@ class UserModel {
       topicElo: Map<String, int>.from(
         data['elo'] ?? {'algebra': 0, 'geometry': 0, 'probability': 0},
       ),
+      peakElo: Map<String, int>.from(
+        data['peakElo'] ?? {'algebra': 0, 'geometry': 0, 'probability': 0},
+      ),
+      runningAccuracy: _parseDoubleMap(data['runningAccuracy']),
+      topicMastery: _parseDoubleMap(data['topicMastery']),
       currentStreak: data['currentStreak'] ?? 0,
       lastPlayedDate: (data['lastPlayedDate'] as Timestamp?)?.toDate(),
     );
@@ -52,10 +63,22 @@ class UserModel {
       'weeklyOverallScore': weeklyScore,
       'weeklyCategoryScores': weeklyCategoricalScores,
       'elo': topicElo,
+      'peakElo': peakElo,
+      'runningAccuracy': runningAccuracy,
+      'topicMastery': topicMastery,
       'currentStreak': currentStreak,
       'lastPlayedDate': lastPlayedDate != null
           ? Timestamp.fromDate(lastPlayedDate!)
           : null,
     };
+  }
+
+  static Map<String, double> _parseDoubleMap(dynamic raw) {
+    if (raw is! Map) {
+      return {'algebra': 0.0, 'geometry': 0.0, 'probability': 0.0};
+    }
+    return raw.map(
+      (key, value) => MapEntry(key.toString(), (value as num).toDouble()),
+    );
   }
 }
