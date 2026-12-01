@@ -21,12 +21,12 @@ class AuthService {
   Stream<User?> get authStateChanges => _auth.authStateChanges();
   User? get currentUser => _auth.currentUser;
 
-  Future<User> signUp({required String username, required String email, required String password,}) async {
+  Future<User> signUp({required String username, required String password,}) async {
     UserCredential? credential;
 
     try {
       credential = await _auth.createUserWithEmailAndPassword(
-        email: email.trim(),
+        email: "$username@domath.edu",
         password: password,
       );
 
@@ -95,10 +95,10 @@ class AuthService {
     }
   }
 
-  Future<User> signIn({required String email, required String password,}) async {
+  Future<User> signIn({required String username, required String password,}) async {
     try {
       final credential = await _auth.signInWithEmailAndPassword(
-        email: email.trim(),
+        email: "$username@domath.edu",
         password: password,
       );
 
