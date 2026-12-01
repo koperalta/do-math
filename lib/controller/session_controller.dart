@@ -1,13 +1,16 @@
 import 'package:do_math/controller/elo_controller.dart';
+import 'package:do_math/controller/streak_controller.dart';
 import 'package:do_math/model/question_model.dart';
 import 'package:do_math/model/session_models.dart';
 import 'package:do_math/model/user_model.dart';
 
 class SessionController {
   final EloController _eloController;
+  final StreakController _streakController;
 
   SessionController(
     this._eloController,
+    this._streakController,
   );
 
   //session state
@@ -132,7 +135,10 @@ class SessionController {
 
     //IMPORTANT 
     //update streak using streakController
-
+    final int updateStreak = _streakController.calculateStreak(
+      currentStreak: _user.currentStreak, lastPlayedDate: _user.lastPlayedDate
+      );
+      
     //IMPORTANT
     //update user stats using user service
 
