@@ -15,7 +15,7 @@ class AuthService {
   final FirebaseAuth _auth;
   final FirebaseFirestore _db;
 
-  AuthService({required this._auth, required this._db,});
+  AuthService(this._auth, this._db,);
 
   Stream<User?> get authStateChanges => _auth.authStateChanges();
   User? get currentUser => _auth.currentUser;

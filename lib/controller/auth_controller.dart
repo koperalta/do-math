@@ -6,7 +6,7 @@ import 'package:do_math/model/auth_service.dart';
 class AuthController extends ChangeNotifier {
   final AuthService _authService;
 
-  AuthController({required this._authService});
+  AuthController(this._authService);
 
   bool _isLoading = false;
   bool _isCreatingAccount = false;
