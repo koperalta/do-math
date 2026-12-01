@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'view/welcome_view.dart';
 import 'view/login_view.dart';
 import 'view/signup_view.dart';
+import 'view/home_view.dart';
 import 'view/assets/app_palette.dart';
 
 Future<void> main() async {
@@ -35,6 +36,7 @@ class MyApp extends StatelessWidget {
         '/welcome': (context) => const WelcomeView(),
         '/login': (context) => const LoginView(),
         '/signup': (context) => const SignUpView(),
+        '/home': (context) => const HomeView(),
       },
     );
   }

@@ -216,7 +216,7 @@ class _LoginViewState extends State<LoginView> {
                       label: 'Log In',
                       isPrimary: true,
                       onPressed: () {
-                        // TODO: navigate to home screen
+                        Navigator.pushReplacementNamed(context, '/home');
                       },
                     ),
                     const SizedBox(height: 24.0),
