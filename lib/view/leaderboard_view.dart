@@ -1,6 +1,7 @@
 import 'package:do_math/controller/leaderboard_controller.dart';
 import 'package:do_math/controller/streak_controller.dart';
 import 'package:do_math/model/user_service.dart';
+import 'package:do_math/view/assets/app_nav_bottom.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'assets/app_palette.dart';
@@ -14,23 +15,6 @@ class _TopBar extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        GestureDetector(
-          onTap: () => Navigator.pop(context),
-          child: Container(
-            width: 42.0,
-            height: 42.0,
-            decoration: BoxDecoration(
-              color: AppPalette.white2,
-              borderRadius: BorderRadius.circular(12.0),
-              border: Border.all(color: AppPalette.blue4, width: 1.5),
-            ),
-            child: const Icon(
-              Icons.arrow_back_rounded,
-              color: AppPalette.blue1,
-              size: 22.0,
-            ),
-          ),
-        ),
         const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -552,6 +536,7 @@ class _LeaderboardViewState extends State<LeaderboardView> {
       ),
       child: Scaffold(
         backgroundColor: AppPalette.white1,
+        bottomNavigationBar: const AppBottomNav(currentIndex: 1),
         body: SafeArea(
           child: ListenableBuilder(
             listenable: _controller,
