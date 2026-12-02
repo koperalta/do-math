@@ -16,7 +16,7 @@ class _TopBar extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         GestureDetector(
-          onTap: onBack ?? () => Navigator.pop(context),
+          onTap: onBack ?? () => Navigator.of(context).pushNamedAndRemoveUntil('/welcome', (route) => false),
           child: Container(
             width: 42.0,
             height: 42.0,
