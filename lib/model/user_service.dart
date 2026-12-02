@@ -60,14 +60,18 @@ class UserService {
   }) async {
     final String fetchCat;
     if (topic == null) {
-      fetchCat = weekly ? 'weeklyScore' : 'totalScore';
+      fetchCat = weekly ? 'weeklyOverallScore' : 'overallScore';
     } else {
       fetchCat = weekly
-          ? 'weeklyCategoricalScores.$topic'
+          ? 'weeklyCategoryScores.$topic'
           : 'categoryScores.$topic';
     }
 
-    final list = await _db.collection('users').orderBy(fetchCat, descending: true).limit(n).get();
+    final list = await _db
+        .collection('users')
+        .orderBy(fetchCat, descending: true)
+        .limit(n)
+        .get();
 
     return list.docs.map((doc) => UserModel.fromFirestore(doc)).toList();
   }

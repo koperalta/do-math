@@ -1,5 +1,5 @@
+import 'package:do_math/view/assets/app_nav_bottom.dart';
 import 'package:flutter/material.dart';
-
 import 'package:do_math/controller/auth_controller.dart';
 import 'package:do_math/controller/daily_challenge_controller.dart';
 import 'package:do_math/controller/profile_controller.dart';
@@ -163,44 +163,6 @@ class _TopicCardState extends State<_TopicCard> {
   }
 }
 
-class _BottomTab extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool isActive;
-  final VoidCallback? onTap;
-
-  const _BottomTab({
-    required this.icon,
-    required this.label,
-    required this.isActive,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final Color color = isActive ? AppPalette.blue3 : AppPalette.blue2;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: color, size: 22.0),
-          const SizedBox(height: 2.0),
-          Text(
-            label,
-            style: TextStyle(
-              color: color,
-              fontSize: 11.0,
-              fontWeight: isActive ? FontWeight.w800 : FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class HomeView extends StatefulWidget {
   final AuthController authController;
   final ProfileController profileController;
@@ -231,19 +193,13 @@ class _HomeViewState extends State<HomeView> {
     }
   }
 
-  Future<void> _openProfile() async {
-    await Navigator.pushNamed(context, '/profile');
-    if (mounted) {
-      _loadCurrentUser();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final String? activeUid = widget.authController.currentUser?.uid;
 
     return Scaffold(
       backgroundColor: AppPalette.white1,
+      bottomNavigationBar: const AppBottomNav(currentIndex: 0),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: widget.profileController,
@@ -509,38 +465,6 @@ class _HomeViewState extends State<HomeView> {
                         ),
                       ],
                     ),
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(vertical: 10.0),
-                  decoration: const BoxDecoration(
-                    color: AppPalette.white1,
-                    border: Border(top: BorderSide(color: AppPalette.blue4)),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      _BottomTab(
-                        icon: Icons.home_rounded,
-                        label: 'Home',
-                        isActive: true,
-                        onTap: () {},
-                      ),
-                      _BottomTab(
-                        icon: Icons.leaderboard_rounded,
-                        label: 'Leaderboards',
-                        isActive: false,
-                        onTap: () {
-                          // TODO: navigate to leaderboards view
-                        },
-                      ),
-                      _BottomTab(
-                        icon: Icons.person_rounded,
-                        label: 'Profile',
-                        isActive: false,
-                        onTap: _openProfile,
-                      ),
-                    ],
                   ),
                 ),
               ],
