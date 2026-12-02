@@ -247,7 +247,7 @@ class _PodiumCard extends StatelessWidget {
           ),
           const SizedBox(height: 8.0),
           Text(
-            '${entry.displayStreak}d • ${entry.totalPoints} tot',
+            '${entry.displayStreak}d • ${entry.totalPoints} total',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
