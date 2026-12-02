@@ -82,11 +82,11 @@ class EloController {
         double speedRatio = (targetTime - answerTime) / targetTime;
         eloAdd *= (1.0 + (0.5*speedRatio));
       }
+      if (eloAdd < 2.0) {
+        eloAdd = 2.0;
+      }
     }
     
-    if (eloAdd < 2.0) {
-      eloAdd = 2.0;
-    }
 
     int updatedElo = currentElo + eloAdd.round();
     //set lower and upper elo bound
