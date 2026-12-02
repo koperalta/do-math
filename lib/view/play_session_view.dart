@@ -399,6 +399,12 @@ class _PlayViewState extends State<PlayView> {
   bool? _lastAnswerCorrect;
 
   @override
+  void dispose() {
+    _sessionController.dispose();
+    super.dispose();
+  }
+
+  @override
   void initState() {
     super.initState();
     _sessionController = SessionController(
