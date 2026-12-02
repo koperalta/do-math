@@ -430,7 +430,7 @@ class _PlayViewState extends State<PlayView> {
     final question = _sessionController.currentQuestion;
     if (question == null) return;
 
-    // Show immediate visual feedback before advancing
+    // feedback before advancing
     setState(() {
       _isSubmitting = true;
       _selectedIndex = index;
@@ -565,14 +565,14 @@ class _PlayViewState extends State<PlayView> {
   }
 
   Widget _buildBody() {
-    // 1. Loading State
+    // loading State
     if (_sessionController.isLoading) {
       return const Center(
         child: CircularProgressIndicator(color: AppPalette.blue3),
       );
     }
 
-    // 2. Error State
+    // error State
     if (_sessionController.errorMessage != null) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24.0),
@@ -605,13 +605,13 @@ class _PlayViewState extends State<PlayView> {
       );
     }
 
-    // 3. Results State (Step 9)
+    // results
     if (_sessionController.isSessionComplete &&
         _sessionController.sessionResult != null) {
       return _buildResultsBody(_sessionController.sessionResult!);
     }
 
-    // 4. Active Question State (Step 5)
+    // question state
     final question = _sessionController.currentQuestion!;
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 24.0),
