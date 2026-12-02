@@ -12,10 +12,9 @@ class DailyChallengeController extends ChangeNotifier {
   final UserService _userService;
 
   static const int completionBonus = 250;
-  static const int easyCount = 4;
-  static const int mediumCount = 4;
-  static const int hardCount = 2;
-
+  static const List<String> topics = ['algebra', 'geometry', 'probability'];
+  static const List<String> allowedDifficulties = ['easy', 'medium'];
+  
   DailyChallengeController(
     this._streakController,
     this._questionService,
@@ -89,12 +88,7 @@ class DailyChallengeController extends ChangeNotifier {
       _totalTime = 0.0;
       _currentQuestion = 0;
 
-      _questions = await _questionService.fetchDailyChallengeQuestions(
-        utcDate: nowUtc,
-        easyCount: easyCount,
-        mediumCount: mediumCount,
-        hardCount: hardCount,
-      );
+      _questions = await _questionService.fetchDailyChallengeQuestions();
 
       if (_questions.isEmpty) {
         throw Exception('No questions available for the Daily Challenge.');
@@ -154,7 +148,7 @@ class DailyChallengeController extends ChangeNotifier {
         userID: _user.userID,
         addedScore: finalTotalScore,
         newStreak: updatedStreak,
-        dailyChallengeDateKey: _activeDateKey,
+        utcDateKey: _activeDateKey,
       );
 
       result = DailyChallengeResult(

@@ -24,26 +24,31 @@ class QuestionService {
     ];
   }
 
-  Future<List<QuestionModel>> fetchDailyChallengeQuestions({
-    required DateTime utcDate,
-    int easyCount = 4,
-    int mediumCount = 4,
-    int hardCount = 2,
-  }) async {
-    final utc = utcDate.toUtc();
-    final int baseSeed = utc.year * 10000 + utc.month * 100 + utc.day;
+  Future<List<QuestionModel>> fetchDailyChallengeQuestions() async {
+    const topics = ['algebra', 'geometry', 'statistics'];
 
-    final results = await Future.wait([
-      _fetchSeededByDifficulty('easy', easyCount, baseSeed * 10 + 1),
-      _fetchSeededByDifficulty('medium', mediumCount, baseSeed * 10 + 2),
-      _fetchSeededByDifficulty('hard', hardCount, baseSeed * 10 + 3),
-    ]);
+    final results = await Future.wait(
+      topics.map((topic) => _fetchRandomEasyOrMedium(topic)),
+    );
 
-    return [
-      ...results[0],
-      ...results[1],
-      ...results[2],
-    ];
+    return results.whereType<QuestionModel>().toList();
+  }
+
+  Future<QuestionModel?> _fetchRandomEasyOrMedium(String topic) async {
+    final snapshot = await _db
+        .collection('questions')
+        .where('topic', isEqualTo: topic)
+        .where('difficulty', whereIn: ['easy', 'medium'])
+        .get();
+
+    if (snapshot.docs.isEmpty) return null;
+
+    final questions = snapshot.docs
+        .map((doc) => QuestionModel.fromFirestore(doc))
+        .toList();
+
+    questions.shuffle();
+    return questions.first;
   }
 
   Future<List<QuestionModel>> _fetchByDifficulty(

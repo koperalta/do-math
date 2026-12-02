@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:do_math/controller/daily_challenge_controller.dart';
 import 'package:do_math/controller/elo_controller.dart';
 import 'package:do_math/controller/streak_controller.dart';
 import 'package:do_math/model/question_model.dart';
@@ -26,6 +27,10 @@ class SessionController extends ChangeNotifier{
   bool isLoading = true;
   bool isSessionComplete = false;
   String? errorMessage;
+
+  static const String dailyChallengeType = 'daily_challenge';
+
+  bool get isDailyChallenge => _topic == dailyChallengeType;
 
   late UserModel _user;
   String _topic = '';
@@ -75,12 +80,22 @@ class SessionController extends ChangeNotifier{
       _totalTime = 0.0;
       _currentQuestion = 0;
 
-      final QuestionDistribution distribution = _eloController.getDistribution(_elo);
+      if (isDailyChallenge) {
+        _elo = 0;
+        _runningElo = 0;
+        _questions = await _questionService.fetchDailyChallengeQuestions();
+      } else {
+        _elo = user.topicElo[sessionType] ?? 0;
+        _runningElo = _elo;
 
-      _questions = await _questionService.fetchQuestionsForSession(
-        topic: _topic,
-        distribution: distribution,
-      );
+        final QuestionDistribution distribution =
+            _eloController.getDistribution(_runningElo);
+
+        _questions = await _questionService.fetchQuestionsForSession(
+          topic: _topic,
+          distribution: distribution,
+        );
+      }
 
       if (_questions.isEmpty) {
         throw Exception('No questions found for $_topic.');
@@ -117,11 +132,14 @@ class SessionController extends ChangeNotifier{
       _runningScore += _calculateQuestionPoints(question.difficulty, answerTime);
     }
 
-    _runningElo = _eloController.updateElo(
-      currentElo: _runningElo, 
-      difficulty: question.difficulty, 
-      answerTime: answerTime, 
-      isCorrect: isCorrect);
+    if (!isDailyChallenge) {
+      _runningElo = _eloController.updateElo(
+        currentElo: _runningElo,
+        difficulty: question.difficulty,
+        answerTime: answerTime,
+        isCorrect: isCorrect,
+      );
+    }
 
     if (_currentQuestion + 1 < _questions.length) {
       _currentQuestion++;
@@ -159,29 +177,41 @@ class SessionController extends ChangeNotifier{
     final double previousAccuracy = _user.runningAccuracy[_topic] ?? 0.0;
     final double updatedAccuracy = previousAccuracy == 0.0 ? sessionAccuracy : (previousAccuracy * 0.8) + (sessionAccuracy * 0.2);
 
-    final int previousPeakElo = _user.peakElo[_topic] ?? 0;
-    final double previousMastery = _user.topicMastery[_topic] ?? 0.0;
+    if (isDailyChallenge) {
+      final String todayUtc =
+          DailyChallengeController.formatUtcDateKey(DateTime.now().toUtc());
 
-    int updatedPeakElo = previousPeakElo;
-    double updatedMastery = previousMastery;
+      await _userService.updateUserAfterDailyChallenge(
+        userID: _user.userID,
+        addedScore: _runningScore,
+        newStreak: updateStreak,
+        utcDateKey: todayUtc,
+      );
+    } else {
+      final int previousPeakElo = _user.peakElo[_topic] ?? 0;
+      final double previousMastery = _user.topicMastery[_topic] ?? 0.0;
 
-    if (_runningElo > previousPeakElo) {
-      updatedPeakElo = _runningElo;
-      final double eloProgress = (updatedPeakElo / 900.0).clamp(0.0, 1.0) * 100.0;
-      final double calculatedMastery = (eloProgress * 0.80) + (updatedAccuracy * 0.20);
-      updatedMastery = max(previousMastery, calculatedMastery).clamp(0.0, 100.0);
+      int updatedPeakElo = previousPeakElo;
+      double updatedMastery = previousMastery;
+
+      if (_runningElo > previousPeakElo) {
+        updatedPeakElo = _runningElo;
+        final double eloProgress = (updatedPeakElo / 900.0).clamp(0.0, 1.0) * 100.0;
+        final double calculatedMastery = (eloProgress * 0.80) + (updatedAccuracy * 0.20);
+        updatedMastery = max(previousMastery, calculatedMastery).clamp(0.0, 100.0);
+      }
+
+      await _userService.updateUserAfterSession(
+        userID: _user.userID,
+        topic: _topic,
+        addedScore: _runningScore,
+        newElo: _runningElo,
+        newStreak: updateStreak,
+        newPeakElo: updatedPeakElo,
+        newRunningAccuracy: double.parse(updatedAccuracy.toStringAsFixed(1)),
+        newTopicMastery: double.parse(updatedMastery.toStringAsFixed(1)),
+      );
     }
-
-    await _userService.updateUserAfterSession(
-      userID: _user.userID,
-      topic: _topic,
-      addedScore: _runningScore,
-      newElo: _runningElo,
-      newStreak: updateStreak,
-      newPeakElo: updatedPeakElo,
-      newRunningAccuracy: double.parse(updatedAccuracy.toStringAsFixed(1)),
-      newTopicMastery: double.parse(updatedMastery.toStringAsFixed(1)),
-    );
 
     isSessionComplete = true;
     notifyListeners();

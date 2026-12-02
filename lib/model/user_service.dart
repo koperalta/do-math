@@ -42,16 +42,17 @@ class UserService {
     required String userID,
     required int addedScore,
     required int newStreak,
-    required String dailyChallengeDateKey,
+    required String utcDateKey,
   }) async {
     await _db.collection('users').doc(userID).update({
       'overallScore': FieldValue.increment(addedScore),
       'weeklyOverallScore': FieldValue.increment(addedScore),
       'currentStreak': newStreak,
       'lastPlayedDate': FieldValue.serverTimestamp(),
-      'lastDailyChallengeDate': dailyChallengeDateKey,
+      'lastDailyChallengeDate': utcDateKey,
     });
   }
+
 
   Future<List<UserModel>> getLeaderboard({
     String? topic,

@@ -1,4 +1,6 @@
+import 'package:do_math/controller/session_controller.dart';
 import 'package:do_math/view/assets/app_nav_bottom.dart';
+import 'package:do_math/view/play_session_view.dart';
 import 'package:flutter/material.dart';
 import 'package:do_math/controller/auth_controller.dart';
 import 'package:do_math/controller/daily_challenge_controller.dart';
@@ -401,13 +403,20 @@ class _HomeViewState extends State<HomeView> {
                               ),
                               const SizedBox(height: 12.0),
                               AppButton(
-                                label: isDailyChallengeDone
-                                    ? 'Completed Today'
-                                    : 'Start Daily Challenge',
+                                label: isDailyChallengeDone ? 'Completed Today' : 'Start Daily Challenge',
                                 isPrimary: !isDailyChallengeDone,
-                                onPressed: () {
+                                onPressed: () async {
                                   if (isDailyChallengeDone) return;
-                                  // TODO: open daily challenge view
+                                  await Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => PlayView(
+                                        sessionType: SessionController.dailyChallengeType,
+                                        currentUser: user,
+                                      ),
+                                    ),
+                                  );
+                                  if (mounted) _loadCurrentUser();
                                 },
                               ),
                             ],
