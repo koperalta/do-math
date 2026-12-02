@@ -1,3 +1,4 @@
+import 'package:do_math/view/leaderboard_view.dart';
 import 'package:flutter/material.dart';
 
 import 'package:do_math/controller/auth_controller.dart';
@@ -84,6 +85,9 @@ class _MyAppState extends State<MyApp> {
               userID: _authController.currentUser?.uid ?? '',
               authController: _authController,
               profileController: _profileController,
+            ),
+        '/leaderboards': (context) => LeaderboardView(
+              currentUserId: _authController.currentUser?.uid,
             ),
       },
     );

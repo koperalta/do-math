@@ -238,6 +238,13 @@ class _HomeViewState extends State<HomeView> {
     }
   }
 
+  Future<void> _openLeaderboards() async {
+    await Navigator.pushNamed(context, '/leaderboards');
+    if (mounted) {
+      _loadCurrentUser();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final String? activeUid = widget.authController.currentUser?.uid;
@@ -530,9 +537,7 @@ class _HomeViewState extends State<HomeView> {
                         icon: Icons.leaderboard_rounded,
                         label: 'Leaderboards',
                         isActive: false,
-                        onTap: () {
-                          // TODO: navigate to leaderboards view
-                        },
+                        onTap: _openLeaderboards,
                       ),
                       _BottomTab(
                         icon: Icons.person_rounded,
