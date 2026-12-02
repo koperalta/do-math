@@ -28,9 +28,9 @@ class QuestionModel {
       topic: data['topic'] ?? '',
       subtopic: data['subtopic'] ?? '',
       difficulty: _parseDifficulty(data['difficulty']),
-      question: data['prompt'] ?? '',
+      question: data['question'] ?? '',
       choices: List<String>.from(data['choices'] ?? []),
-      correctChoiceIndex: data['correctIndex'] ?? 0,
+      correctChoiceIndex: data['correctChoiceIndex'] ?? 0,
     );
   }
 
