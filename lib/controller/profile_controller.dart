@@ -11,7 +11,7 @@ class ProfileController extends ChangeNotifier {
   static const Map<String, String> _topicLabels = {
     'algebra': 'Algebra',
     'geometry': 'Geometry',
-    'probability': 'Probability',
+    'statistics': 'Statistics',
   };
 
   ProfileController(

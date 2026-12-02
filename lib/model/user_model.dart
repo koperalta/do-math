@@ -38,17 +38,17 @@ class UserModel {
       username: data['username'] ?? 'Player',
       totalScore: data['overallScore'] ?? 0,
       categoryScores: Map<String, int>.from(
-        data['categoryScores'] ?? {'algebra': 0, 'geometry': 0, 'probability': 0},
+        data['categoryScores'] ?? {'algebra': 0, 'geometry': 0, 'statistics': 0},
       ),
       weeklyScore: data['weeklyOverallScore'] ?? 0,
       weeklyCategoricalScores: Map<String, int>.from(
-        data['weeklyCategoryScores'] ?? {'algebra': 0, 'geometry': 0, 'probability': 0},
+        data['weeklyCategoryScores'] ?? {'algebra': 0, 'geometry': 0, 'statistics': 0},
       ),
       topicElo: Map<String, int>.from(
-        data['elo'] ?? {'algebra': 0, 'geometry': 0, 'probability': 0},
+        data['elo'] ?? {'algebra': 0, 'geometry': 0, 'statistics': 0},
       ),
       peakElo: Map<String, int>.from(
-        data['peakElo'] ?? {'algebra': 0, 'geometry': 0, 'probability': 0},
+        data['peakElo'] ?? {'algebra': 0, 'geometry': 0, 'statistics': 0},
       ),
       runningAccuracy: _parseDoubleMap(data['runningAccuracy']),
       topicMastery: _parseDoubleMap(data['topicMastery']),
@@ -79,7 +79,7 @@ class UserModel {
 
   static Map<String, double> _parseDoubleMap(dynamic raw) {
     if (raw is! Map) {
-      return {'algebra': 0.0, 'geometry': 0.0, 'probability': 0.0};
+      return {'algebra': 0.0, 'geometry': 0.0, 'statistics': 0.0};
     }
     return raw.map(
       (key, value) => MapEntry(key.toString(), (value as num).toDouble()),

@@ -125,7 +125,7 @@ class _CategoryTabs extends StatelessWidget {
     {'label': 'Overall', 'topic': null},
     {'label': 'Algebra', 'topic': 'algebra'},
     {'label': 'Geometry', 'topic': 'geometry'},
-    {'label': 'Probability', 'topic': 'probability'},
+    {'label': 'Statistics', 'topic': 'statistics'},
   ];
 
   @override

@@ -471,18 +471,18 @@ class _HomeViewState extends State<HomeView> {
                         const SizedBox(height: 14.0),
                         _TopicCard(
                           icon: Icons.bar_chart_rounded,
-                          topicName: 'Probability',
-                          elo: user.topicElo['probability'] ?? 0,
+                          topicName: 'Statistics',
+                          elo: user.topicElo['statistics'] ?? 0,
                           accuracyPercent:
-                              (user.runningAccuracy['probability'] ?? 0.0)
+                              (user.runningAccuracy['statistics'] ?? 0.0)
                                   .round(),
                           weeklyPoints:
-                              user.weeklyCategoricalScores['probability'] ?? 0,
+                              user.weeklyCategoricalScores['statistics'] ?? 0,
                           masteryPercent:
-                              (user.topicMastery['probability'] ?? 0.0).round(),
+                              (user.topicMastery['statistics'] ?? 0.0).round(),
                           onTap: () => _openTopic(
-                            topicName: 'Probability',
-                            topicKey: 'probability',
+                            topicName: 'Statistics',
+                            topicKey: 'statistics',
                           ),
                         ),
                       ],
