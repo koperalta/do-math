@@ -382,7 +382,7 @@ class _ProfileViewState extends State<ProfileView> {
     try {
       await widget.authController.signOut();
       if (!mounted) return;
-      Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
+      Navigator.of(context).pushNamedAndRemoveUntil('/welcome', (route) => false);
     } 
     catch (e) {
       debugPrint('Sign out failed: $e');

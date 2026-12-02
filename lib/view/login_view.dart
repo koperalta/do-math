@@ -16,7 +16,7 @@ class _TopBar extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         GestureDetector(
-          onTap: onBack ?? () => Navigator.of(context).pushNamedAndRemoveUntil('/welcome', (route) => false),
+          onTap: onBack ?? () => Navigator.pushNamedAndRemoveUntil(context, '/welcome', (route) => false),
           child: Container(
             width: 42.0,
             height: 42.0,
@@ -198,7 +198,7 @@ class _LoginViewState extends State<LoginView> {
     );
 
     if (success && mounted) {
-      Navigator.of(context).popUntil((route) => route.isFirst);
+      Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
     }
   }
 

@@ -5,6 +5,7 @@ import 'package:do_math/controller/daily_challenge_controller.dart';
 import 'package:do_math/controller/profile_controller.dart';
 import 'assets/app_palette.dart';
 import 'assets/app_button.dart';
+import 'topic_view.dart';
 
 class _TopicCard extends StatefulWidget {
   final IconData icon;
@@ -191,6 +192,31 @@ class _HomeViewState extends State<HomeView> {
     if (uid != null && mounted) {
       widget.profileController.loadProfile(uid);
     }
+  }
+
+  void _openTopic({
+    required String topicName,
+    required String topicKey,
+    required dynamic user,
+  }) {
+    final int elo = user.topicElo[topicKey] ?? 1000;
+    final int accuracyPercent =
+        (user.runningAccuracy[topicKey] ?? 0.0).round();
+    final int weeklyPoints = user.weeklyCategoricalScores[topicKey] ?? 0;
+    final int masteryPercent = (user.topicMastery[topicKey] ?? 0.0).round();
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => TopicView(
+          topicName: topicName,
+          currentElo: elo,
+          peakElo: elo,
+          masteryPercent: masteryPercent,
+          runningAccuracyPercent: accuracyPercent,
+          weeklyTopicScore: weeklyPoints,
+        ),
+      ),
+    );
   }
 
   @override
@@ -428,9 +454,11 @@ class _HomeViewState extends State<HomeView> {
                               user.weeklyCategoricalScores['algebra'] ?? 0,
                           masteryPercent:
                               (user.topicMastery['algebra'] ?? 0.0).round(),
-                          onTap: () {
-                            // TODO: open Algebra quiz
-                          },
+                          onTap: () => _openTopic(
+                            topicName: 'Algebra',
+                            topicKey: 'algebra',
+                            user: user,
+                          ),
                         ),
                         const SizedBox(height: 14.0),
                         _TopicCard(
@@ -443,9 +471,11 @@ class _HomeViewState extends State<HomeView> {
                               user.weeklyCategoricalScores['geometry'] ?? 0,
                           masteryPercent:
                               (user.topicMastery['geometry'] ?? 0.0).round(),
-                          onTap: () {
-                            // TODO: open Geometry quiz
-                          },
+                          onTap: () => _openTopic(
+                            topicName: 'Geometry',
+                            topicKey: 'geometry',
+                            user: user,
+                          ),
                         ),
                         const SizedBox(height: 14.0),
                         _TopicCard(
@@ -459,9 +489,11 @@ class _HomeViewState extends State<HomeView> {
                               user.weeklyCategoricalScores['probability'] ?? 0,
                           masteryPercent:
                               (user.topicMastery['probability'] ?? 0.0).round(),
-                          onTap: () {
-                            // TODO: open Probability quiz
-                          },
+                          onTap: () => _openTopic(
+                            topicName: 'Probability',
+                            topicKey: 'probability',
+                            user: user,
+                          ),
                         ),
                       ],
                     ),
