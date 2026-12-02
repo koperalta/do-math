@@ -71,25 +71,4 @@ class QuestionService {
     questions.shuffle();
     return questions.take(count).toList();
   }
-
-  Future<List<QuestionModel>> _fetchSeededByDifficulty(
-    String difficulty,
-    int count,
-    int seed,
-  ) async {
-    if (count <= 0) return [];
-
-    final snapshot = await _db
-        .collection('questions')
-        .where('difficulty', isEqualTo: difficulty)
-        .get();
-
-    final questions = snapshot.docs
-        .map((doc) => QuestionModel.fromFirestore(doc))
-        .toList()
-      ..sort((a, b) => a.questionID.compareTo(b.questionID));
-
-    questions.shuffle(Random(seed));
-    return questions.take(count).toList();
-  }
 }
