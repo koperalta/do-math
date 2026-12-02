@@ -1,6 +1,5 @@
 import 'package:do_math/view/assets/app_nav_bottom.dart';
 import 'package:flutter/material.dart';
-
 import 'package:do_math/controller/auth_controller.dart';
 import 'package:do_math/controller/daily_challenge_controller.dart';
 import 'package:do_math/controller/profile_controller.dart';
