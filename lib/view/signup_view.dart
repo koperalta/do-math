@@ -77,6 +77,7 @@ class _TextBox extends StatelessWidget {
   final bool enabled;
   final VoidCallback? onToggleHide;
   final TextInputType keyboardType;
+  final FocusNode? focusNode;
 
   const _TextBox({
     required this.controller,
@@ -87,6 +88,7 @@ class _TextBox extends StatelessWidget {
     this.enabled = true,
     this.onToggleHide,
     this.keyboardType = TextInputType.text,
+    this.focusNode,
   });
 
   @override
@@ -101,6 +103,7 @@ class _TextBox extends StatelessWidget {
         ),
       ),
       child: TextField(
+        focusNode: focusNode,
         controller: controller,
         enabled: enabled,
         obscureText: isPassword ? hideText : false,
@@ -170,16 +173,24 @@ class _SignUpViewState extends State<SignUpView> {
   bool _hideConfirmPassword = true;
   String _errorText = '';
 
+  final FocusNode _unameFocus = FocusNode();
+  final FocusNode _pwordFocus = FocusNode();
+  final FocusNode _confPwordFocus = FocusNode();
+
   @override
   void dispose() {
     _unameController.dispose();
     _pwordController.dispose();
     _confPwordController.dispose();
+    _unameFocus.dispose();
+    _pwordFocus.dispose();
+    _confPwordFocus.dispose();
     super.dispose();
   }
 
   Future<void> _checkAndSignUp() async {
     if (widget.authController.isLoading) return;
+    FocusScope.of(context).unfocus();
 
     final username = _unameController.text.trim();
     final password = _pwordController.text;
@@ -214,7 +225,6 @@ class _SignUpViewState extends State<SignUpView> {
     }
 
     setState(() => _errorText = '');
-    FocusScope.of(context).unfocus();
 
     final success = await widget.authController.signUp(
       username: username,
@@ -222,7 +232,7 @@ class _SignUpViewState extends State<SignUpView> {
     );
 
     if (success && mounted) {
-      Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
+      Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
     }
   }
 
@@ -255,7 +265,11 @@ class _SignUpViewState extends State<SignUpView> {
                             ? () {}
                             : () {
                                 widget.authController.clearError();
-                                Navigator.pop(context);
+                                if (Navigator.canPop(context)) {
+                                  Navigator.pop(context);
+                                } else {
+                                  Navigator.pushReplacementNamed(context, '/welcome');
+                                }
                               },
                       ),
                     ),
@@ -280,6 +294,7 @@ class _SignUpViewState extends State<SignUpView> {
                           icon: Icons.person_outline_rounded,
                           keyboardType: TextInputType.text,
                           enabled: !isLoading,
+                          focusNode: _unameFocus,
                         ),
                         const SizedBox(height: 16.0),
                         _TextBox(
@@ -294,6 +309,7 @@ class _SignUpViewState extends State<SignUpView> {
                               _hidePassword = !_hidePassword;
                             });
                           },
+                          focusNode: _pwordFocus,
                         ),
                         const SizedBox(height: 16.0),
                         _TextBox(
@@ -308,6 +324,7 @@ class _SignUpViewState extends State<SignUpView> {
                               _hideConfirmPassword = !_hideConfirmPassword;
                             });
                           },
+                          focusNode: _confPwordFocus,
                         ),
                         if (displayError.isNotEmpty) ...[
                           const SizedBox(height: 12.0),

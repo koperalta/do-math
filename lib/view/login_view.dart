@@ -70,6 +70,7 @@ class _TopBar extends StatelessWidget {
 
 class _TextBox extends StatelessWidget {
   final TextEditingController controller;
+  final FocusNode? focusNode;
   final String hint;
   final IconData icon;
   final bool isPassword;
@@ -80,6 +81,7 @@ class _TextBox extends StatelessWidget {
 
   const _TextBox({
     required this.controller,
+    this.focusNode,
     required this.hint,
     required this.icon,
     this.isPassword = false,
@@ -102,6 +104,7 @@ class _TextBox extends StatelessWidget {
       ),
       child: TextField(
         controller: controller,
+        focusNode: focusNode,
         enabled: enabled,
         obscureText: isPassword ? hideText : false,
         keyboardType: keyboardType,
@@ -164,6 +167,8 @@ class LoginView extends StatefulWidget {
 class _LoginViewState extends State<LoginView> {
   final TextEditingController _unameController = TextEditingController();
   final TextEditingController _pwordController = TextEditingController();
+  final FocusNode _unameFocus = FocusNode();
+  final FocusNode _pwordFocus = FocusNode();
   bool _hidePassword = true;
   String _localError = '';
 
@@ -171,11 +176,14 @@ class _LoginViewState extends State<LoginView> {
   void dispose() {
     _unameController.dispose();
     _pwordController.dispose();
+    _unameFocus.dispose();
+    _pwordFocus.dispose();
     super.dispose();
   }
 
   Future<void> _handleLogin() async {
     if (widget.authController.isLoading) return;
+    FocusScope.of(context).unfocus();
 
     final username = _unameController.text.trim();
     final password = _pwordController.text;
@@ -190,7 +198,6 @@ class _LoginViewState extends State<LoginView> {
     }
 
     setState(() => _localError = '');
-    FocusScope.of(context).unfocus();
 
     final success = await widget.authController.signIn(
       username: username,
@@ -231,7 +238,14 @@ class _LoginViewState extends State<LoginView> {
                             ? () {}
                             : () {
                                 widget.authController.clearError();
-                                Navigator.pop(context);
+                                if (Navigator.canPop(context)) {
+                                  Navigator.pop(context);
+                                } else {
+                                  Navigator.pushReplacementNamed(
+                                    context,
+                                    '/welcome',
+                                  );
+                                }
                               },
                       ),
                     ),
@@ -252,6 +266,7 @@ class _LoginViewState extends State<LoginView> {
                         const SizedBox(height: 28.0),
                         _TextBox(
                           controller: _unameController,
+                          focusNode: _unameFocus,
                           hint: 'Username',
                           icon: Icons.person_outline_rounded,
                           keyboardType: TextInputType.text,
@@ -260,6 +275,7 @@ class _LoginViewState extends State<LoginView> {
                         const SizedBox(height: 16.0),
                         _TextBox(
                           controller: _pwordController,
+                          focusNode: _pwordFocus,
                           hint: 'Password',
                           icon: Icons.lock_outline_rounded,
                           isPassword: true,

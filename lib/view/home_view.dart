@@ -194,29 +194,22 @@ class _HomeViewState extends State<HomeView> {
     }
   }
 
-  void _openTopic({
+  Future<void> _openTopic({
     required String topicName,
     required String topicKey,
-    required dynamic user,
-  }) {
-    final int elo = user.topicElo[topicKey] ?? 1000;
-    final int accuracyPercent =
-        (user.runningAccuracy[topicKey] ?? 0.0).round();
-    final int weeklyPoints = user.weeklyCategoricalScores[topicKey] ?? 0;
-    final int masteryPercent = (user.topicMastery[topicKey] ?? 0.0).round();
-
-    Navigator.of(context).push(
+  }) async {
+    await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => TopicView(
+          topicKey: topicKey,
           topicName: topicName,
-          currentElo: elo,
-          peakElo: elo,
-          masteryPercent: masteryPercent,
-          runningAccuracyPercent: accuracyPercent,
-          weeklyTopicScore: weeklyPoints,
+          profileController: widget.profileController,
         ),
       ),
     );
+    if (mounted) {
+      _loadCurrentUser();
+    }
   }
 
   @override
@@ -457,7 +450,6 @@ class _HomeViewState extends State<HomeView> {
                           onTap: () => _openTopic(
                             topicName: 'Algebra',
                             topicKey: 'algebra',
-                            user: user,
                           ),
                         ),
                         const SizedBox(height: 14.0),
@@ -474,7 +466,6 @@ class _HomeViewState extends State<HomeView> {
                           onTap: () => _openTopic(
                             topicName: 'Geometry',
                             topicKey: 'geometry',
-                            user: user,
                           ),
                         ),
                         const SizedBox(height: 14.0),
@@ -492,7 +483,6 @@ class _HomeViewState extends State<HomeView> {
                           onTap: () => _openTopic(
                             topicName: 'Probability',
                             topicKey: 'probability',
-                            user: user,
                           ),
                         ),
                       ],

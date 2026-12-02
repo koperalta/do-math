@@ -4,24 +4,34 @@ import 'app_palette.dart';
 class AppBottomNav extends StatelessWidget {
   /// 0 = Home, 1 = Leaderboards, 2 = Profile
   final int currentIndex;
+  final bool isSubPage;
 
   const AppBottomNav({
     super.key,
     required this.currentIndex,
+    this.isSubPage = false,
   });
 
   void _onTabTapped(BuildContext context, int targetIndex) {
-    if (targetIndex == currentIndex) return;
+    if (targetIndex == currentIndex && !isSubPage) return;
 
     switch (targetIndex) {
       case 0:
-        Navigator.pushReplacementNamed(context, '/home');
+        Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
         break;
       case 1:
-        Navigator.pushReplacementNamed(context, '/leaderboards');
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          '/leaderboards',
+          (route) => false,
+        );
         break;
       case 2:
-        Navigator.pushReplacementNamed(context, '/profile');
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          '/profile',
+          (route) => false,
+        );
         break;
     }
   }
