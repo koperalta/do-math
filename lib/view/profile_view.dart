@@ -379,9 +379,14 @@ class _ProfileViewState extends State<ProfileView> {
   }
 
   Future<void> _handleSignOut() async {
-    await widget.authController.signOut();
-    if (!mounted) return;
-    Navigator.of(context).popUntil((route) => route.isFirst);
+    try {
+      await widget.authController.signOut();
+      if (!mounted) return;
+      Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
+    } 
+    catch (e) {
+      debugPrint('Sign out failed: $e');
+    }
   }
 
   @override
