@@ -293,7 +293,7 @@ class _TopicViewState extends State<TopicView> {
                         const SizedBox(height: 14.0),
                         _StatCard(
                           title: 'Topic Mastery',
-                          subtext: '--tm subtext',
+                          subtext: 'Shows your proficiency in this topic.',
                           valueText: '$masteryPercent%',
                           bottomWidget: LinearProgressIndicator(
                             value: clampedProgress,
@@ -306,19 +306,19 @@ class _TopicViewState extends State<TopicView> {
                         const SizedBox(height: 12.0),
                         _StatCard(
                           title: 'Running Accuracy',
-                          subtext: '--ra subtext',
+                          subtext: 'Shows your cumulative answer accuracy for this topic.',
                           valueText: '$runningAccuracyPercent%',
                         ),
                         const SizedBox(height: 12.0),
                         _StatCard(
                           title: "This Week's Topic Score",
-                          subtext: '--ws subtext',
+                          subtext: "Counts toward this week's category leaderboard.",
                           valueText: '$weeklyTopicScore',
                         ),
                         const SizedBox(height: 12.0),
                         _StatCard(
                           title: 'Total Topic Score',
-                          subtext: '--ts subtext',
+                          subtext: 'All-time cumulative score in this topic.',
                           valueText: '$totalTopicScore',
                         ),
                         const SizedBox(height: 22.0),
