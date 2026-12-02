@@ -1,4 +1,5 @@
 import 'package:do_math/controller/session_controller.dart';
+import 'package:do_math/view/assets/app_countdown_modal.dart';
 import 'package:do_math/view/assets/app_nav_bottom.dart';
 import 'package:do_math/view/play_session_view.dart';
 import 'package:flutter/material.dart';
@@ -214,6 +215,28 @@ class _HomeViewState extends State<HomeView> {
     }
   }
 
+  Future<void> _startDailyChallenge(dynamic user) async {
+    await showAppCountdown(
+      context: context,
+      sessionTitle: 'Daily Challenge',
+      onComplete: () async {
+        if (!mounted) return;
+        await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => PlayView(
+              sessionType: SessionController.dailyChallengeType,
+              currentUser: user,
+            ),
+          ),
+        );
+        if (mounted) {
+          _loadCurrentUser();
+        }
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final String? activeUid = widget.authController.currentUser?.uid;
@@ -403,20 +426,13 @@ class _HomeViewState extends State<HomeView> {
                               ),
                               const SizedBox(height: 12.0),
                               AppButton(
-                                label: isDailyChallengeDone ? 'Completed Today' : 'Start Daily Challenge',
+                                label: isDailyChallengeDone
+                                    ? 'Completed Today'
+                                    : 'Start Daily Challenge',
                                 isPrimary: !isDailyChallengeDone,
-                                onPressed: () async {
+                                onPressed: () {
                                   if (isDailyChallengeDone) return;
-                                  await Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => PlayView(
-                                        sessionType: SessionController.dailyChallengeType,
-                                        currentUser: user,
-                                      ),
-                                    ),
-                                  );
-                                  if (mounted) _loadCurrentUser();
+                                  _startDailyChallenge(user);
                                 },
                               ),
                             ],

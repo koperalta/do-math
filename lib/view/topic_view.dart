@@ -306,13 +306,15 @@ class _TopicViewState extends State<TopicView> {
                         const SizedBox(height: 12.0),
                         _StatCard(
                           title: 'Running Accuracy',
-                          subtext: 'Shows your cumulative answer accuracy for this topic.',
+                          subtext:
+                              'Shows your cumulative answer accuracy for this topic.',
                           valueText: '$runningAccuracyPercent%',
                         ),
                         const SizedBox(height: 12.0),
                         _StatCard(
                           title: "This Week's Topic Score",
-                          subtext: "Counts toward this week's category leaderboard.",
+                          subtext:
+                              "Counts toward this week's category leaderboard.",
                           valueText: '$weeklyTopicScore',
                         ),
                         const SizedBox(height: 12.0),
@@ -345,20 +347,6 @@ class _TopicViewState extends State<TopicView> {
                                   widget.profileController
                                       .loadProfile(user.userID);
                                 }
-                              },
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 12.0),
-                        AppButton(
-                          label: 'Start Daily Challenge',
-                          isPrimary: false,
-                          onPressed: () {
-                            showAppCountdown(
-                              context: context,
-                              sessionTitle: 'Daily Challenge',
-                              onComplete: () {
-                                // TODO: navigate to DailyChallengeView once ready
                               },
                             );
                           },
