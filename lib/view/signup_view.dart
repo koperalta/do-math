@@ -222,7 +222,7 @@ class _SignUpViewState extends State<SignUpView> {
     );
 
     if (success && mounted) {
-      Navigator.of(context).popUntil((route) => route.isFirst);
+      Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
     }
   }
 
